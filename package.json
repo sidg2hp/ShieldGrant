@@ -1,0 +1,57 @@
+{
+  "name": "shieldgrant",
+  "version": "1.0.0",
+  "description": "ShieldGrant cross-chain grant demonstration",
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "dev": "npm run compile && node scripts/start.mjs --dev",
+    "build": "npm run compile && next build --webpack",
+    "start": "node scripts/start.mjs",
+    "probe": "node scripts/probe.mjs",
+    "preview": "node scripts/probe.mjs --pilot --preview",
+    "preflight": "node scripts/preflight.mjs",
+    "test": "npm run compile && node scripts/test.mjs && node --test scripts/checks.mjs scripts/zcash.test.mjs && node scripts/state.mjs",
+    "worker": "node scripts/worker.mjs",
+    "format": "prettier --write app lib scripts",
+    "browser": "node scripts/browser.mjs",
+    "replay:pilot": "node scripts/replay-pilot.mjs",
+    "site": "npm run compile && node scripts/site.mjs",
+    "site:test": "node scripts/site-test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@defuse-protocol/one-click-sdk-typescript": "^0.1.26",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.1",
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "@noir-wallet/sdk": "^2.2.1",
+    "@openzeppelin/contracts": "^5.6.1",
+    "@rhea-finance/zcash-wallet-adapter": "^0.2.14",
+    "bs58": "^5.0.0",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "@ethereumjs/common": "^10.2.0",
+    "@ethereumjs/evm": "^10.2.0",
+    "@ethereumjs/util": "^10.2.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "solc": "^0.8.30",
+    "typescript": "^5.9.3"
+  },
+  "private": true,
+  "optionalDependencies": {
+    "@foundry-rs/anvil-win32-amd64": "^1.7.1"
+  }
+}

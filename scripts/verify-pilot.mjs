@@ -1,0 +1,28 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import {http,createPublicClient,erc20Abi,formatEther,parseEther} from "viem";
+import {bscTestnet} from "viem/chains";
+import {artifact} from "../lib/evm.mjs";
+import {token} from "../lib/route.mjs";
+import {campaign} from "../lib/receipt.mjs";
+const p = JSON.parse(readFileSync(".local/pilot-97.json"));
+const c = createPublicClient({chain:bscTestnet,transport:http(process.env.CHECK_RPC || "https://bsc-testnet-rpc.publicnode.com",{batch:true,timeout:14000})});
+assert.equal(await c.getChainId(),97);
+const block = await c.getBlock({blockTag:"finalized"});
+let cost=0n;
+await Promise.all(Object.entries(p.transactions).map(async ([label,hash])=>{
+ const r=await c.getTransactionReceipt({hash});
+ assert.equal(r.status,"success");
+ assert.equal(r.from.toLowerCase(),p.sponsor.toLowerCase());
+ assert(block.number>=r.blockNumber);
+ assert.equal((await c.getBlock({blockNumber:r.blockNumber})).hash,r.blockHash);
+ if (["match","credit"].includes(label)) assert.equal(r.contractAddress.toLowerCase(),p[label].toLowerCase());
+ cost+=r.gasUsed*r.effectiveGasPrice;
+}));
+const read=functionName=>c.readContract({address:p.match,abi:artifact().abi,functionName,blockNumber:block.number});
+const expected={beneficiary:p.beneficiary,payout:p.beneficiary,sponsor:p.sponsor,signer:p.verifier,sourceToken:token,sourceChain:56n,credit:p.credit,campaign,deadline:BigInt(p.deadline),goal:parseEther("1"),bonus:parseEther("5")};
+await Promise.all(Object.entries(expected).map(async ([key,value])=>assert.equal(String(await read(key)).toLowerCase(),String(value).toLowerCase(),key)));
+const [opened,paid,total,escrow,balance]=await Promise.all([read("opened"),read("paid"),read("total"),c.readContract({address:p.credit,abi:erc20Abi,functionName:"balanceOf",args:[p.match],blockNumber:block.number}),c.getBalance({address:p.sponsor,blockNumber:block.number})]);
+assert(opened>0n);
+if(!paid && block.timestamp<BigInt(p.deadline)) assert(escrow>=expected.bonus);
+console.log("Finalized",String(block.number),p.match,p.beneficiary,"cost tBNB",formatEther(cost),"remaining",formatEther(balance),"escrow",formatEther(escrow),"paid",paid,"total",formatEther(total));

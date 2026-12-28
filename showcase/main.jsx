@@ -1,0 +1,876 @@
+import React, { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  ShieldCheck,
+  LockKeyhole,
+  Check,
+  Gift,
+  Code2,
+  RotateCcw,
+  Download,
+  Eye,
+  Plus,
+  Boxes,
+  Coins,
+  Search,
+  ExternalLink,
+  FileCheck2,
+  ChevronDown,
+  Clock3,
+  Shield,
+  Wallet,
+  BookOpen,
+  CheckCircle2,
+  X,
+  Play,
+  CircleHelp,
+  ArrowDown,
+  Globe,
+  ClipboardCheck,
+} from "lucide-react";
+import Landscape from "../app/Landscape";
+import { hash, contract, explorer, verify } from "./proof.mjs";
+import "./style.css";
+const repo = "https://github.com/sidg2hp/ShieldGrant";
+const first = {
+  id: "veil",
+  name: "Veil Wallet",
+  version: "v1.0",
+  author: "Veil Labs",
+  desc: "Help ship a private, open-source mobile wallet that makes shielded Zcash payments simple.",
+  detail:
+    "The first release pairs a readable fee preview with local wallet backups and a public test suite. The sponsor has reserved five test credits for the moment the release reaches its funding goal.",
+  goal: 10,
+  bonus: 5,
+  status: "open",
+};
+const fmt = (n) =>
+  Number(n).toLocaleString("en-US", { maximumFractionDigits: 6 });
+const short = (s) => s.slice(0, 8) + "…" + s.slice(-6);
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const phases = [
+  "Shielded ZEC payment",
+  "USDT settlement on BSC",
+  "Signed receipt",
+  "Sponsor contract",
+];
+const fresh = () => [
+  first,
+  {
+    ...first,
+    id: "grant",
+    name: "ShieldGrant",
+    author: "ShieldGrant",
+    version: "v1.1",
+    desc: "Expand the open-source Zcash recovery test suite to cover delayed deposits and provider outages.",
+    detail:
+      "Publish replayable fixtures and operator guidance for the settlement worker.",
+    status: "pending",
+  },
+];
+function saved() {
+  try {
+    return JSON.parse(localStorage.getItem("sg-projects") || "null") || fresh();
+  } catch {
+    return fresh();
+  }
+}
+function download(data) {
+  const blob = new Blob(
+    [
+      JSON.stringify(
+        data,
+        (_, v) => (typeof v === "bigint" ? String(v) : v),
+        2,
+      ),
+    ],
+    { type: "application/json" },
+  );
+  const url = URL.createObjectURL(blob),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = "shieldgrant-receipt.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function Proof() {
+  const [status, set] = useState(null),
+    [error, fail] = useState("");
+  async function check() {
+    set("loading");
+    fail("");
+    try {
+      set(await verify());
+    } catch (e) {
+      fail(e.message);
+      set(null);
+    }
+  }
+  const ok = status && status !== "loading";
+  return (
+    <section className="proof">
+      <div className="intro">
+        <div className="tag">
+          <ShieldCheck /> Self-funded pilot
+        </div>
+        <h1>Follow the match</h1>
+        <p>
+          One payment crossed two mainnets. The sponsor released test credits on
+          BNB Smart Chain testnet. Independently check the signed receipt and
+          payout below.
+        </p>
+      </div>
+      <div className="pair">
+        <article className="paper flow">
+          <h2>Settlement trail</h2>
+          {[
+            [
+              Shield,
+              "0.0015 ZEC",
+              "Sent from Noir Wallet to a transparent NEAR Intents deposit. The sender used shielded funds.",
+            ],
+            [
+              Coins,
+              "1.166633 USDT",
+              "Paid on BSC mainnet to the builder’s own wallet. The on-chain receipt records the verifier’s attestation.",
+            ],
+            [
+              Gift,
+              "5 tUSD released",
+              "The contract crossed its 1 USDT goal and paid the beneficiary once. Test credits have no cash value.",
+            ],
+          ].map(([Icon, t, d]) => (
+            <div className="stage" key={t}>
+              <i>
+                <Icon />
+              </i>
+              <div>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            </div>
+          ))}
+          <details>
+            <summary>What happened when the hash was missing?</summary>
+            <p>
+              NEAR omitted the Zcash transaction ID. The pilot used assisted
+              verification. Our updated worker found the exact output from
+              compact blocks in a local replay. It waits for three confirmations
+              and checks BSC finality before signing.
+            </p>
+          </details>
+        </article>
+        <article className="paper">
+          <h2>Check the public record</h2>
+          <p>Read-only BSC testnet query. No wallet, signing or payment.</p>
+          <a
+            className="line"
+            target="_blank"
+            rel="noreferrer"
+            href={explorer + "/address/" + contract}
+          >
+            Match contract{" "}
+            <span>
+              {short(contract)} <ArrowUpRight />
+            </span>
+          </a>
+          <a
+            className="line"
+            target="_blank"
+            rel="noreferrer"
+            href={explorer + "/tx/" + hash}
+          >
+            Payout transaction{" "}
+            <span>
+              {short(hash)} <ArrowUpRight />
+            </span>
+          </a>
+          <button
+            className="primary"
+            onClick={check}
+            disabled={status === "loading"}
+          >
+            {status === "loading"
+              ? "Reading BSC…"
+              : ok
+                ? "Verify again"
+                : "Verify on BSC"}{" "}
+            <Search />
+          </button>
+          <div aria-live="polite">
+            {error && <p role="alert">{error}</p>}
+            {ok && (
+              <div className="success">
+                <strong>Verified at block {status.block}</strong>
+                {[
+                  "EIP-712 signer matches",
+                  "Payment ID marked used",
+                  "5 tUSD transfer confirmed",
+                ].map((x) => (
+                  <div key={x}>
+                    <Check />
+                    {x}
+                  </div>
+                ))}
+                <button className="link" onClick={() => download(status)}>
+                  Download verification <Download />
+                </button>
+              </div>
+            )}
+          </div>
+          <p className="small">
+            This check verifies the testnet receipt and token transfer. It
+            cannot establish who donated or prove shielded funding.
+          </p>
+        </article>
+      </div>
+    </section>
+  );
+}
+function Desk({ list, update, open }) {
+  const [creating, toggle] = useState(false);
+  function submit(e) {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    if (!f.name.trim() || !f.desc.trim() || !f.author.trim()) return;
+    update([
+      {
+        ...f,
+        id: crypto.randomUUID(),
+        goal: Number(f.goal),
+        bonus: Number(f.bonus),
+        status: "pending",
+        version: "",
+        detail:
+          "A locally proposed open-source release. The bonus is paid in test credits once the goal is reached.",
+      },
+      ...list,
+    ]);
+    toggle(false);
+  }
+  return (
+    <>
+      <div className="intro">
+        <div className="tag">
+          <Boxes /> Local workspace
+        </div>
+        <h1>Sponsor desk</h1>
+        <p>
+          Propose an open-source release, review its terms as a sponsor, then
+          fund the bonus in a private browser EVM. All roles run on this device.
+        </p>
+      </div>
+      <div className="paper">
+        <div className="row">
+          <h2>Release proposals</h2>
+          <button className="primary fit" onClick={() => toggle(!creating)}>
+            {creating ? <X /> : <Plus />}
+            {creating ? "Cancel" : "New campaign"}
+          </button>
+        </div>
+        {creating && (
+          <form onSubmit={submit} className="form">
+            <label>
+              Project name
+              <input
+                name="name"
+                maxLength="40"
+                required
+                placeholder="Example Wallet"
+              />
+            </label>
+            <label>
+              Maintainer
+              <input
+                name="author"
+                required
+                maxLength="32"
+                placeholder="Project team"
+              />
+            </label>
+            <label className="wide">
+              What will ship?
+              <textarea
+                name="desc"
+                maxLength="210"
+                required
+                placeholder="Describe the release and who benefits."
+              />
+            </label>
+            <label>
+              Goal in simulated USDT
+              <input
+                name="goal"
+                type="number"
+                min="1"
+                max="1000"
+                defaultValue="10"
+                required
+              />
+            </label>
+            <label>
+              Bonus in tUSD
+              <input
+                name="bonus"
+                type="number"
+                min="1"
+                max="1000"
+                defaultValue="5"
+                required
+              />
+            </label>
+            <button className="primary wide">
+              Submit for review <ArrowRight />
+            </button>
+          </form>
+        )}
+        {list.map((x) => (
+          <div className="proposal" key={x.id}>
+            <div>
+              <small>
+                {x.author} ·{" "}
+                {x.status === "open"
+                  ? "Approved"
+                  : x.status === "pending"
+                    ? "Awaiting review"
+                    : "Declined"}
+              </small>
+              <h3>{x.name}</h3>
+              <p>{x.desc}</p>
+              <b>
+                {x.goal} USDT goal · {x.bonus} tUSD match
+              </b>
+            </div>
+            <div>
+              {x.status === "pending" ? (
+                <>
+                  <button className="primary fit" onClick={() => open(x)}>
+                    Approve & fund
+                  </button>
+                  <button
+                    className="link"
+                    onClick={() =>
+                      update(
+                        list.map((a) =>
+                          a.id === x.id ? { ...a, status: "declined" } : a,
+                        ),
+                      )
+                    }
+                  >
+                    Decline
+                  </button>
+                </>
+              ) : x.status === "open" ? (
+                <button className="secondary" onClick={() => open(x)}>
+                  View campaign <ArrowRight />
+                </button>
+              ) : (
+                <button
+                  className="link"
+                  onClick={() => update(list.filter((a) => a.id !== x.id))}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        <p className="small">
+          Proposals stay in this browser. Refreshing rebuilds the sandbox with
+          fresh test balances. Never enter secrets.
+        </p>
+      </div>
+    </>
+  );
+}
+function App() {
+  const [list, setList] = useState(saved),
+    [page, go] = useState("campaign"),
+    [project, select] = useState(first),
+    [amount, change] = useState("0.0125"),
+    [tx, show] = useState(null),
+    [progress, step] = useState(-1),
+    [busy, wait] = useState(false),
+    [error, fail] = useState(""),
+    [replayed, replay] = useState(false),
+    [tab, setTab] = useState("Release"),
+    [verified, mark] = useState(""),
+    [stats, setStats] = useState({});
+  const machines = useRef(new Map()),
+    dialog = useRef();
+  const update = (items) => {
+    setList(items);
+    try {
+      localStorage.setItem("sg-projects", JSON.stringify(items));
+    } catch {}
+  };
+  const navigate = (name) => {
+    fail("");
+    go(name);
+    window.scrollTo(0, 0);
+  };
+  const machine = async (x) => {
+    if (!machines.current.has(x.id)) {
+      const m = await import("./engine.mjs").then((mod) => mod.engine(x));
+      machines.current.set(x.id, m);
+    }
+    return machines.current.get(x.id);
+  };
+  const state = stats[project.id] || { total: 0, paid: false };
+  const save = (x, value) => setStats((old) => ({ ...old, [x.id]: value }));
+  async function run(action) {
+    if (busy) return;
+    wait(true);
+    fail("");
+    try {
+      await action();
+    } catch (e) {
+      fail(e.message || "Unable to run the demo.");
+      step(-1);
+    } finally {
+      wait(false);
+    }
+  }
+  function open(x) {
+    run(async () => {
+      const p = { ...x, status: "open" };
+      const m = await machine(p);
+      if (!stats[p.id]) save(p, await m.state());
+      update(list.map((a) => (a.id === p.id ? p : a)));
+      select(p);
+      setTab("Release");
+      change(String(x.goal / 800));
+      navigate("campaign");
+    });
+  }
+  const zats = Math.round(Number(amount) * 1e8),
+    valid =
+      /^\d{1,3}(\.\d{1,8})?$/.test(amount) && zats > 0 && zats <= 125000000;
+  const usd = (zats * 800) / 1e8,
+    pct = Math.min(100, (state.total / project.goal) * 100);
+  const preview = () => {
+    step(-1);
+    show(null);
+    replay(false);
+    mark("");
+    fail("");
+    dialog.current.showModal();
+  };
+  function donate() {
+    run(async () => {
+      step(0);
+      const m = await machine(project);
+      await pause(400);
+      step(1);
+      await pause(480);
+      step(2);
+      const next = await m.give(zats);
+      step(3);
+      await pause(370);
+      save(project, next);
+      show(next);
+      step(4);
+    });
+  }
+  async function checkFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 16000) throw Error();
+      const parsed = JSON.parse(await file.text()),
+        { data, signature } = parsed;
+      const { verifyTypedData } = await import("viem");
+      if (
+        Object.keys(parsed).length !== 3 ||
+        parsed.signer !== tx.signer ||
+        data.domain.verifyingContract !== tx.match ||
+        data.message.paymentId !== tx.id ||
+        signature !== tx.receipt.signature ||
+        JSON.stringify(data) !==
+          JSON.stringify(tx.receipt.data, (_, v) =>
+            typeof v === "bigint" ? String(v) : v,
+          ) ||
+        !(await verifyTypedData({
+          ...tx.receipt.data,
+          signature,
+          address: tx.signer,
+        }))
+      )
+        throw Error();
+      mark("Valid signature for this payment");
+    } catch {
+      mark("Receipt rejected. File differs from this payment.");
+    }
+    e.target.value = "";
+  }
+  return (
+    <>
+      <header>
+        <div className="bar">
+          <button className="brand" onClick={() => navigate("campaign")}>
+            <img src="./icon.svg" alt="" />
+            ShieldGrant
+          </button>
+          <nav>
+            {[
+              ["campaign", "Campaign"],
+              ["desk", "Sponsor desk"],
+              ["proof", "Settlement proof"],
+            ].map(([key, name]) => (
+              <button
+                key={key}
+                aria-current={page === key ? "page" : undefined}
+                onClick={() => navigate(key)}
+              >
+                {name}
+              </button>
+            ))}
+          </nav>
+          <a href={repo} className="source" target="_blank" rel="noreferrer">
+            <Code2 /> GitHub <ArrowUpRight />
+          </a>
+        </div>
+      </header>
+      <main>
+        {error && !dialog.current?.open && <p role="alert">{error}</p>}
+        {page === "desk" ? (
+          <Desk list={list} update={update} open={open} />
+        ) : page === "proof" ? (
+          <Proof />
+        ) : (
+          <>
+            <div className="crumb">
+              <button onClick={() => navigate("desk")}>
+                Open-source grants
+              </button>
+              <span>/</span>
+              {project.name}
+              <span className="right">
+                <Boxes /> Browser demo · No wallet needed
+              </span>
+            </div>
+            <div className="pair">
+              <div className="story">
+                <div className="cover">
+                  <Landscape />
+                </div>
+                <div className="by">
+                  <span className="tag">
+                    <Code2 /> Open source
+                  </span>
+                  <span className="tag">
+                    <Shield /> Privacy
+                  </span>
+                  <span className="author">
+                    {project.author} <ShieldCheck />
+                  </span>
+                </div>
+                <h1>
+                  {project.name} <em>{project.version}</em>
+                </h1>
+                <p className="lead">{project.desc}</p>
+                <div className="tabs">
+                  {["Release", "Privacy", "How it works"].map((x) => (
+                    <button
+                      key={x}
+                      aria-pressed={x === tab}
+                      onClick={() => setTab(x)}
+                    >
+                      {x}
+                    </button>
+                  ))}
+                </div>
+                {tab === "Release" ? (
+                  <>
+                    <h3>What your donation funds</h3>
+                    <p>{project.detail} This campaign is a demonstration.</p>
+                  </>
+                ) : tab === "Privacy" ? (
+                  <>
+                    <h3>What stays private?</h3>
+                    <p>
+                      Shielded ZEC hides the funding address on-chain. The swap
+                      deposit and USDT payment are public. Amounts and timing
+                      may link them. The provider sees routing information.
+                      Sponsors rely on a verifier and cannot detect
+                      self-funding.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h3>From shielded ZEC to a sponsor match</h3>
+                    <p>
+                      Noir sends native ZEC to a transparent NEAR Intents
+                      deposit. A worker checks finalized USDT on BSC, recovers
+                      missing Zcash hashes and signs an EIP-712 receipt. The
+                      contract rejects duplicate payment IDs.
+                    </p>
+                  </>
+                )}
+                <button className="link" onClick={() => navigate("proof")}>
+                  Inspect the real pilot <ArrowRight />
+                </button>
+              </div>
+              <aside className="paper">
+                <div className="row">
+                  <span className="badge">
+                    <i />
+                    {state.paid ? "Match released" : "Funding open"}
+                  </span>
+                  <span className="muted">
+                    <Clock3 /> 7-day demo
+                  </span>
+                </div>
+                <div className="money">
+                  <strong>${fmt(state.total)}</strong> of ${project.goal} goal
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label="Goal funded"
+                  aria-valuenow={Math.round(pct)}
+                  className="track"
+                >
+                  <div style={{ width: pct + "%" }} />
+                </div>
+                <div className="row small">
+                  <span>Simulated USDT</span>
+                  <b>{fmt(pct)}% funded</b>
+                </div>
+                <div className={"bonus " + (state.paid ? "done" : "")}>
+                  <Gift />
+                  <div>
+                    <b>{project.bonus} tUSD sponsor bonus</b>
+                    <small>
+                      {state.paid
+                        ? "Released once · Test credits"
+                        : "Unlocks at 100% · Test credits"}
+                    </small>
+                  </div>
+                  {state.paid ? <CheckCircle2 /> : <LockKeyhole />}
+                </div>
+                <hr />
+                {state.paid ? (
+                  <>
+                    <h2>Release funded</h2>
+                    <p>
+                      The contract paid {state.payout} test credits. The
+                      maintainer keeps the original contribution.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <label htmlFor="amount">Your donation</label>
+                    <div className="entry">
+                      <input
+                        id="amount"
+                        value={amount}
+                        onChange={(e) => change(e.target.value)}
+                        inputMode="decimal"
+                        autoComplete="off"
+                      />
+                      <b>
+                        <i>Ƶ</i> ZEC
+                      </b>
+                    </div>
+                    <div className="choices">
+                      {[0.2, 0.4, 0.6, 1].map((x) => {
+                        const n = Number(
+                          (
+                            (x * Math.max(0, project.goal - state.total)) /
+                            800
+                          ).toFixed(8),
+                        );
+                        return (
+                          <button
+                            key={x}
+                            aria-pressed={n === Number(amount)}
+                            onClick={() => change(String(n))}
+                          >
+                            {x === 1
+                              ? state.total
+                                ? "Finish"
+                                : "Full goal"
+                              : n}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="row quote">
+                      <span>Project receives</span>
+                      <strong>
+                        {valid ? fmt(usd) + " USDT" : "Enter up to 1.25 ZEC"}
+                      </strong>
+                    </div>
+                    <button
+                      disabled={!valid || busy}
+                      className="primary"
+                      onClick={preview}
+                    >
+                      Preview donation <ArrowRight />
+                    </button>
+                    <small className="center">
+                      <ShieldCheck /> Simulation only · No funds move
+                    </small>
+                  </>
+                )}
+                {state.receipt && (
+                  <button
+                    className="secondary full"
+                    onClick={() => {
+                      show(state);
+                      step(4);
+                      replay(false);
+                      mark("");
+                      dialog.current.showModal();
+                    }}
+                  >
+                    View latest receipt <FileCheck2 />
+                  </button>
+                )}
+                {state.paid && (
+                  <button
+                    className="link full"
+                    onClick={() => {
+                      machines.current.delete(project.id);
+                      save(project, undefined);
+                      change(String(project.goal / 800));
+                    }}
+                  >
+                    <RotateCcw /> Reset local campaign
+                  </button>
+                )}
+              </aside>
+            </div>
+          </>
+        )}
+      </main>
+      <footer>
+        <span>ShieldGrant · BNB Privacy Hackathon</span>
+        <a href="./pitch.mp4" target="_blank" rel="noreferrer">
+          <Play /> Watch pitch
+        </a>
+        <button onClick={() => navigate("proof")}>
+          Verify pilot <ArrowUpRight />
+        </button>
+      </footer>
+      <dialog
+        ref={dialog}
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
+      >
+        <div className="row">
+          <span className="tag">
+            <Boxes /> Local browser EVM
+          </span>
+          <button
+            aria-label="Close"
+            disabled={busy}
+            onClick={() => dialog.current.close()}
+          >
+            <X />
+          </button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        {progress === -1 ? (
+          <>
+            <h2>Review donation</h2>
+            <p>
+              Try the real contract with a simulated payment. This demo uses a
+              fixed rate of 800 USDT per ZEC.
+            </p>
+            <div className="line">
+              Simulated payment <b>{amount} ZEC</b>
+            </div>
+            <div className="line">
+              To {project.name}
+              <b>{fmt(usd)} USDT</b>
+            </div>
+            <div className="line">
+              Sponsor bonus
+              <b>
+                {state.total + usd >= project.goal
+                  ? project.bonus + " tUSD"
+                  : "Still locked"}
+              </b>
+            </div>
+            <button className="primary" onClick={donate} disabled={busy}>
+              Run demo donation <Play />
+            </button>
+          </>
+        ) : progress < 4 ? (
+          <div aria-live="polite">
+            <h2>Processing demo</h2>
+            {phases.map((t, i) => (
+              <div key={t} className="line">
+                {t}
+                {i < progress ? (
+                  <Check />
+                ) : i === progress ? (
+                  "Running"
+                ) : (
+                  "Waiting"
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          tx && (
+            <>
+              <h2>{tx.paid ? "Match released" : "Donation credited"}</h2>
+              <p>
+                {tx.amount} simulated USDT credited.{" "}
+                {tx.paid
+                  ? tx.payout + " tUSD paid once."
+                  : "Sponsor bonus remains locked."}
+              </p>
+              <div className="success">
+                {[
+                  "Receipt signature verified",
+                  "Payment ID recorded",
+                  tx.paid ? "Escrow paid" : "Escrow funded",
+                ].map((t) => (
+                  <div key={t}>
+                    <Check />
+                    {t}
+                  </div>
+                ))}
+              </div>
+              <div className="line">
+                Payment ID <code>{short(tx.id)}</code>
+              </div>
+              <button
+                className="primary"
+                disabled={busy || replayed}
+                onClick={() =>
+                  run(async () => {
+                    await machines.current.get(project.id).replay();
+                    replay(true);
+                  })
+                }
+              >
+                {replayed
+                  ? "Replay rejected · Balance unchanged"
+                  : "Try duplicate receipt"}{" "}
+                <RotateCcw />
+              </button>
+              <div className="row actions">
+                <button className="link" onClick={() => download(tx.receipt)}>
+                  Save receipt <Download />
+                </button>
+                <label className="link">
+                  Check receipt <FileCheck2 />
+                  <input type="file" accept=".json" onChange={checkFile} />
+                </label>
+              </div>
+              <small role="status">{verified}</small>
+            </>
+          )
+        )}
+      </dialog>
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);

@@ -1,0 +1,182 @@
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+import http from "node:http";
+import assert from "node:assert/strict";
+const server = http.createServer((req, res) => {
+  const name = req.url === "/" ? "index.html" : req.url.slice(1);
+  if (
+    !/^[\w.-]+$/.test(name) ||
+    !fs.statSync("docs/" + name, { throwIfNoEntry: false })?.isFile()
+  )
+    return res.writeHead(404).end();
+  res.setHeader(
+    "Content-Type",
+    {
+      js: "application/javascript",
+      css: "text/css",
+      html: "text/html",
+      svg: "image/svg+xml",
+      woff2: "font/woff2",
+    }[name.split(".").pop()] || "application/octet-stream",
+  );
+  fs.createReadStream("docs/" + name).pipe(res);
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+fs.mkdirSync(".local", { recursive: true });
+let browser, p;
+const slides = [];
+try {
+  browser = await chromium.launch(
+    process.env.CHROME_PATH
+      ? { executablePath: process.env.CHROME_PATH }
+      : { channel: "msedge" },
+  );
+  p = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  p.setDefaultTimeout(10000);
+  p.on("pageerror", (e) => console.error(e.message));
+  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  const see = (s, t = 10000) => p.getByText(s).first().waitFor({ timeout: t });
+  async function shot(title, cap) {
+    if (!process.env.PITCH) return;
+    await p.waitForTimeout(400);
+    const path = "step" + slides.length + ".jpg";
+    await p.screenshot({ path: ".local/" + path, quality: 95 });
+    slides.push({ path, title, cap });
+  }
+  await p.goto(
+    process.env.SITE_URL || "http://127.0.0.1:" + server.address().port,
+  );
+  await see("Preview donation");
+  await p.evaluate(() => document.fonts.ready);
+  await p.screenshot({ path: ".local/site.jpg" });
+  await shot(
+    "ShieldGrant",
+    "Open-source donors want privacy. Sponsors need evidence before they release a match.",
+  );
+  await click("Privacy");
+  await p.mouse.wheel(0, 420);
+  await shot(
+    "Who sees what?",
+    "A shielded balance conceals the funding address. Public amounts and timing can still link payments.",
+  );
+  await p.evaluate(() => scrollTo(0, 0));
+  await click("Sponsor desk");
+  await shot(
+    "A sponsor sets the terms",
+    "Review a release and lock a fixed bonus. Here, every role runs in a private browser EVM.",
+  );
+  await click("New campaign");
+  for (const [key, value] of Object.entries({
+    name: "Wallet recovery",
+    author: "Privacy tools",
+    desc: "Publish a recovery guide and test fixtures for new users.",
+  }))
+    await p.fill("[name=" + key + "]", value);
+  await click("Submit for review");
+  await p
+    .getByText("Wallet recovery")
+    .locator("../..")
+    .getByText("Approve & fund")
+    .click();
+  await see("Preview donation");
+  await click("0.005");
+  await click("Preview donation");
+  await shot(
+    "Try it without a wallet",
+    "This simulated donation credits four USDT. The Solidity contract needs ten to unlock the bonus.",
+  );
+  await click("Run demo donation");
+  await see("Donation credited");
+  await shot(
+    "Below the goal",
+    "An EIP-712 signature binds the amount, campaign and payment ID. The five test credits stay in escrow.",
+  );
+  await click("Close");
+  await click("Finish");
+  await shot(
+    "Close the gap",
+    "A second simulated payment adds the remaining six USDT. The browser runs the actual contract bytecode.",
+  );
+  await click("Preview donation");
+  await click("Run demo donation");
+  await see("Escrow paid");
+  await shot(
+    "One automatic payout",
+    "The contract accepts the second receipt, crosses the goal and pays the maintainer five test credits.",
+  );
+  await click("Try duplicate receipt");
+  await see("Replay rejected");
+  await shot(
+    "Try to count it twice",
+    "Resubmitting the same signed payment triggers a contract revert. The bonus balance stays unchanged.",
+  );
+  const [dl] = await Promise.all([
+    p.waitForEvent("download"),
+    click("Save receipt"),
+  ]);
+  const file = JSON.parse(fs.readFileSync(await dl.path()));
+  const upload = () =>
+    p
+      .locator("[type=file]")
+      .setInputFiles({
+        name: "receipt.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(file)),
+      });
+  await upload();
+  await see("Valid signature");
+  file.data.message.amount = "100";
+  await upload();
+  await see("Receipt rejected");
+  await shot(
+    "Check a modified receipt",
+    "Download the receipt and change its amount. The local checker rejects the altered file.",
+  );
+  await click("Close");
+  await click("Settlement proof");
+  await shot(
+    "The real pilot",
+    "We sent 0.0015 shielded ZEC through Noir Wallet and NEAR Intents. Our wallet received 1.166633 USDT on BSC.",
+  );
+  await p.locator("summary").click();
+  await shot(
+    "A missing transaction ID",
+    "The pilot needed help. In replay, our updated worker found the Zcash output and checked BSC finality automatically.",
+  );
+  await click("Verify on BSC");
+  await see(
+    /Verified at block|Public RPC unavailable|Evidence mismatch/,
+    30000,
+  );
+  console.log(await p.locator("[aria-live]").innerText());
+  await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await shot(
+    "Verify it yourself",
+    "The testnet contract paid five test credits. Check the signer and transfer at sidg2hp.github.io/ShieldGrant/",
+  );
+  if (slides.length)
+    fs.writeFileSync(".local/slides.json", JSON.stringify(slides));
+  if (process.env.REQUIRE_RPC) await see("Verified at block");
+  await p.setViewportSize({ width: 375, height: 812 });
+  for (const name of ["Settlement proof", "Sponsor desk", "Campaign"]) {
+    await click(name);
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      name,
+    );
+  }
+  await click("Reset local campaign");
+  await see("Preview donation");
+  console.log("PASS sponsor, partial, match, replay, receipt checks, mobile");
+} catch (e) {
+  console.log((await p?.locator("body").innerText())?.slice(-650));
+  throw e;
+} finally {
+  await browser?.close();
+  server.close();
+}

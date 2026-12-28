@@ -1,0 +1,14 @@
+// Read-only subset of zcash/lightwallet-protocol, walletrpc service and compact formats.
+syntax="proto3";
+package cash.z.wallet.sdk.rpc;
+message Empty {}
+message BlockID { uint64 height=1; }
+message BlockRange { BlockID start=1; BlockID end=2; repeated uint32 poolTypes=3; }
+message TxOut { uint64 value=1; bytes scriptPubKey=2; }
+message Tx { bytes txid=2; repeated TxOut vout=8; }
+message Block { uint64 height=2; bytes hash=3; bytes prevHash=4; uint32 time=5; repeated Tx vtx=7; }
+service CompactTxStreamer {
+ rpc GetLatestBlock(Empty) returns (BlockID);
+ rpc GetBlock(BlockID) returns (Block);
+ rpc GetBlockRange(BlockRange) returns (stream Block);
+}
