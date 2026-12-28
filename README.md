@@ -13,7 +13,9 @@ An open-source maintainer can accept a stable asset without managing a Zcash wal
 1. Open the demo. Preview the full goal and run the donation. The browser deploys both Solidity contracts, funds escrow, signs a synthetic EIP-712 receipt and checks the recipient balance.
 2. Try the duplicate. The contract reverts. Save the receipt and check it again in the same dialog. Change its amount to test rejection.
 3. In Sponsor desk, submit a proposal and approve its terms. Choose two smaller payments to see the threshold in action. Proposals stay in local storage. Refreshing resets the EVM. Veil Wallet and Veil Labs are fictional.
-4. Open Settlement proof and click Verify on BSC. This makes read-only requests to public RPC providers. It checks the finalized testnet transaction, signer, campaign, consumed payment ID and token transfer.
+4. Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and click Verify on BSC. This makes read-only requests to public RPC providers. It checks the finalized testnet transaction, signer, campaign, consumed payment ID and token transfer.
+
+5. For a private review, expand Compare a transfer privately after verification. Disconnect from the network and enter the BSC mainnet transaction hash. The browser recomputes the payment ID for chain 56 and log indices 0 through 4095. A match links the supplied hash and log index to the signed receipt. Check the actual USDT transfer separately on BSC. Only use a trusted copy of the app.
 
 **Pilot result.** A self-directed payment of 0.0015 native ZEC via Noir Wallet and NEAR Intents delivered 1.166632849743495003 USDT on BSC mainnet. A trusted verifier attested the payment and the [matching contract](https://testnet.bscscan.com/address/0x3bbd75728cb315ab3a33082541fd0eca13c40367) released 5 test credits on chain 97. The original missing source hash required human assistance. The upgraded worker recovered it automatically in a local replay. The public check proves the testnet match. The linked mainnet records remain private.
 
@@ -97,6 +99,7 @@ Run from the ShieldGrant directory on Windows with PowerShell 7. This rehearsal 
 - The script journals hashes in manifest-97.json before broadcast. Inspect unconfirmed hashes and nonces before resuming. Never discard the journal to retry an uncertain broadcast. Local demo and live pilot remain isolated from this rehearsal.
 
 The probe now checks 0.00132 and 0.013 ZEC without creating a deposit. On December 27, 2026, the API reported a bridge floor of 132,000 zatoshis. A wallet fee would be additional. Use the local demo to test without spending money.
+
 
 
 

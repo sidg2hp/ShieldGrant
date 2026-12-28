@@ -119,13 +119,11 @@ try {
   ]);
   const file = JSON.parse(fs.readFileSync(await dl.path()));
   const upload = () =>
-    p
-      .locator("[type=file]")
-      .setInputFiles({
-        name: "receipt.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(file)),
-      });
+    p.locator("[type=file]").setInputFiles({
+      name: "receipt.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(file)),
+    });
   await upload();
   await see("Valid signature");
   file.data.message.amount = "100";
@@ -159,7 +157,25 @@ try {
   );
   if (slides.length)
     fs.writeFileSync(".local/slides.json", JSON.stringify(slides));
-  if (process.env.REQUIRE_RPC) await see("Verified at block");
+  if (process.env.REQUIRE_RPC) {
+    await see("Verified at block");
+    await p.getByText("Compare a transfer privately").click();
+    const field = p.locator("input[name=tx]");
+    await p.context().setOffline(true);
+    await field.fill("0x" + "1".repeat(64));
+    await click("Compare locally");
+    await see("No match among");
+    if (process.env.PRIVATE_CHECK) {
+      const hash = fs
+        .readFileSync(".local/pilot-evidence.md", "utf8")
+        .match(/https:\/\/bscscan.com\/tx\/(0x[0-9a-fA-F]{64})/)[1];
+      await field.fill(hash);
+      await click("Compare locally");
+      await see("Payment ID matches BSC log");
+      console.log("PASS private pilot payment ID while offline");
+    }
+    await p.context().setOffline(false);
+  }
   await p.setViewportSize({ width: 375, height: 812 });
   for (const name of ["Settlement proof", "Sponsor desk", "Campaign"]) {
     await click(name);

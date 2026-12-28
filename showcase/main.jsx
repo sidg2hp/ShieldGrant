@@ -95,6 +95,62 @@ function download(data) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+import { paymentId } from "../lib/receipt.mjs";
+function LocalCheck({ expected }) {
+  const [result, set] = useState("");
+  async function compare(e) {
+    e.preventDefault();
+    const input = e.currentTarget.elements.tx;
+    const hash = input.value.trim();
+    input.value = "";
+    if (!/^0x[a-fA-F0-9]{64}$/.test(hash))
+      return set("Enter a BSC transaction hash beginning with 0x.");
+    set("Checking locally…");
+    for (let i = 0; i < 4096; i++) {
+      if (i % 128 === 0) await pause(1);
+      if (paymentId(hash, i) === expected)
+        return set("Payment ID matches BSC log " + i + ".");
+    }
+    set("No match among the first 4,096 log indices.");
+  }
+  return (
+    <details
+      onToggle={(e) => {
+        if (!e.currentTarget.open) {
+          set("");
+          e.currentTarget.querySelector("input").value = "";
+        }
+      }}
+    >
+      <summary>Compare a transfer privately</summary>
+      <p className="small">
+        If you have the BSC mainnet transaction hash, recompute the payment ID
+        here. This checks the hash and log index only. The app never sends or
+        saves your input.
+      </p>
+      <form className="form" autoComplete="off" onSubmit={compare}>
+        <label className="wide">
+          BSC transaction hash
+          <input
+            name="tx"
+            required
+            type="password"
+            autoComplete="off"
+            maxLength="66"
+            placeholder="0x…"
+          />
+        </label>
+        <button
+          disabled={result === "Checking locally…"}
+          className="secondary wide"
+        >
+          Compare locally
+        </button>
+      </form>
+      <small role="status">{result}</small>
+    </details>
+  );
+}
 function Proof() {
   const [status, set] = useState(null),
     [error, fail] = useState("");
@@ -224,6 +280,7 @@ function Proof() {
             This check verifies the testnet receipt and token transfer. It
             cannot establish who donated or prove shielded funding.
           </p>
+          {ok && <LocalCheck expected={status.paymentId} />}
         </article>
       </div>
     </section>
@@ -385,9 +442,13 @@ function Desk({ list, update, open }) {
     </>
   );
 }
+const currentPage = () =>
+  ["proof", "desk"].includes(location.hash.slice(1))
+    ? location.hash.slice(1)
+    : "campaign";
 function App() {
   const [list, setList] = useState(saved),
-    [page, go] = useState("campaign"),
+    [page, go] = useState(currentPage),
     [project, select] = useState(first),
     [amount, change] = useState("0.0125"),
     [tx, show] = useState(null),
@@ -406,7 +467,17 @@ function App() {
       localStorage.setItem("sg-projects", JSON.stringify(items));
     } catch {}
   };
+  useEffect(() => {
+    const back = () => {
+      go(currentPage());
+      fail("");
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", back);
+    return () => window.removeEventListener("hashchange", back);
+  }, []);
   const navigate = (name) => {
+    if (name !== currentPage()) history.pushState(null, "", "#" + name);
     fail("");
     go(name);
     window.scrollTo(0, 0);
