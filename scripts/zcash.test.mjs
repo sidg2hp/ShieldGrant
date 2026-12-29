@@ -113,3 +113,13 @@ test("another matching transaction in a later block requires review",async()=>{
  const range=async(a,b)=>(await c.range(a,b)).map(x=>x.height===134?{...x,vtx:[{txid:hash(1),vout:[output()]}]}:x)
  await assert.rejects(scanDeposit({...c,range},params),/Review required/)
 })
+
+import {recoveringChain} from "./compact-fixture.mjs"
+test("one order can resume after outage and confirmation delay",async()=>{
+ const next=recoveringChain()
+ await assert.rejects(scanDeposit(next(),params),/offline/)
+ assert.equal(await scanDeposit(next(),params),null)
+ const payment=await scanDeposit(next(),params)
+ assert.equal(payment.confirmations,3)
+ assert.deepEqual(await scanDeposit(next(),params),payment)
+})

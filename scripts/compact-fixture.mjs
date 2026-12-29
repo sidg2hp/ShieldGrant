@@ -35,3 +35,13 @@ function chain(tip = 110, outputs = [output()], mined = 101) {
 }
 
 export {addr,params,chain,output,hash,txid}
+
+export function recoveringChain(){
+ let stage=0
+ return ()=>{
+   stage++
+   if(stage===1)return {...chain(),tip:async()=>{throw Error("Indexer offline")}}
+   if(stage===2)return chain(102)
+   return chain(103)
+ }
+}
