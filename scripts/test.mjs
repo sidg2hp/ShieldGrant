@@ -72,6 +72,13 @@ try {
   foreign.settledAt=(await c.pub.getBlock()).timestamp
   const signature=await sign(foreign)
   await assert.rejects(c.send({address:parallel.address,abi:c.abi,functionName:"submit",args:[foreign,signature]}),/invalid signer/)
+  const late={...message("late","10"),settledAt:BigInt(parallel.deadline),expiry:BigInt(parallel.deadline)+86400n}
+  const relayLate=async m=>c.send({address:parallel.address,abi:c.abi,functionName:"submit",args:[m,await signer.signTypedData(typed(31337,parallel.address,m))]})
+  await c.pub.request({method:"evm_increaseTime",params:[1100]})
+  await c.pub.request({method:"evm_mine",params:[]})
+  await assert.rejects(relayLate({...late,settledAt:late.settledAt+1n}),/time/)
+  await relayLate(late)
+  assert(await c.read(parallel.address,"paid"))
   const recover = () =>
     c.send({ address: empty.address, abi: c.abi, functionName: "recover" });
   await assert.rejects(recover(), /locked/);
