@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {addr,params,chain,output,hash,txid} from "./compact-fixture.mjs"
+import { addr, params, chain, output, hash, txid } from "./compact-fixture.mjs";
 import { scanDeposit } from "../lib/zcash.mjs";
 test("transparent scan recovers txid from script and exact amount on third confirmation", async () => {
   assert.equal(await scanDeposit(chain(102), params), null);
@@ -82,52 +82,111 @@ test("retry on index outage, truncated response, discontinuity or changed block"
   );
 });
 
-import {script} from "../lib/transparent.mjs";
-test("only checksummed mainnet t1 and t3 refund destinations qualify",()=>{
- for(const prefix of ["1cb8","1cbd"]) assert(script(addr(prefix)).length>0)
- for(const value of [addr("1d25"),null,[],params.address+" ", "t1"+"a".repeat(33)])assert.throws(()=>script(value),/Review required/)
-})
+import { script } from "../lib/transparent.mjs";
+test("only checksummed mainnet t1 and t3 refund destinations qualify", () => {
+  for (const prefix of ["1cb8", "1cbd"])
+    assert(script(addr(prefix)).length > 0);
+  for (const value of [
+    addr("1d25"),
+    null,
+    [],
+    params.address + " ",
+    "t1" + "a".repeat(33),
+  ])
+    assert.throws(() => script(value), /Review required/);
+});
 
-test("invalid scan terms never contact the indexer",async()=>{
- for(const patch of [{amount:"0"},{amount:"1e5"},{start:0},{end:6801},{end:NaN}]){
-  await assert.rejects(scanDeposit({}, {...params,...patch}),/Review required/)
- }
-})
+test("invalid scan terms never contact the indexer", async () => {
+  for (const patch of [
+    { amount: "0" },
+    { amount: "1e5" },
+    { start: 0 },
+    { end: 6801 },
+    { end: NaN },
+  ]) {
+    await assert.rejects(
+      scanDeposit({}, { ...params, ...patch }),
+      /Review required/,
+    );
+  }
+});
 
-test("malformed indexer metadata cannot masquerade as absence",async()=>{
- for(const patch of [{time:"5000"},{hash:"0".repeat(32)}]){
-  const c=chain()
-  await assert.rejects(scanDeposit({...c,range:async(a,b)=>(await c.range(a,b)).map(x=>({...x,...patch}))},params),/Unstable/)
- }
-})
+test("malformed indexer metadata cannot masquerade as absence", async () => {
+  for (const patch of [{ time: "5000" }, { hash: "0".repeat(32) }]) {
+    const c = chain();
+    await assert.rejects(
+      scanDeposit(
+        {
+          ...c,
+          range: async (a, b) =>
+            (await c.range(a, b)).map((x) => ({ ...x, ...patch })),
+        },
+        params,
+      ),
+      /Unstable/,
+    );
+  }
+});
 
-test("both quote endpoints are inclusive",async()=>{
- for(const height of [100,136]){
-  const found=await scanDeposit(chain(160,[output()],height),params)
-  assert.equal(found.height,height)
- }
-})
+test("both quote endpoints are inclusive", async () => {
+  for (const height of [100, 136]) {
+    const found = await scanDeposit(chain(160, [output()], height), params);
+    assert.equal(found.height, height);
+  }
+});
 
-test("another matching transaction in a later block requires review",async()=>{
- const c=chain(180)
- const range=async(a,b)=>(await c.range(a,b)).map(x=>x.height===134?{...x,vtx:[{txid:hash(1),vout:[output()]}]}:x)
- await assert.rejects(scanDeposit({...c,range},params),/Review required/)
-})
+test("another matching transaction in a later block requires review", async () => {
+  const c = chain(180);
+  const range = async (a, b) =>
+    (await c.range(a, b)).map((x) =>
+      x.height === 134
+        ? { ...x, vtx: [{ txid: hash(1), vout: [output()] }] }
+        : x,
+    );
+  await assert.rejects(scanDeposit({ ...c, range }, params), /Review required/);
+});
 
-import {recoveringChain} from "./compact-fixture.mjs"
-test("one order can resume after outage and confirmation delay",async()=>{
- const next=recoveringChain()
- await assert.rejects(scanDeposit(next(),params),/offline/)
- assert.equal(await scanDeposit(next(),params),null)
- const payment=await scanDeposit(next(),params)
- assert.equal(payment.confirmations,3)
- assert.deepEqual(await scanDeposit(next(),params),payment)
-})
+import { recoveringChain } from "./compact-fixture.mjs";
+test("one order can resume after outage and confirmation delay", async () => {
+  const next = recoveringChain();
+  await assert.rejects(scanDeposit(next(), params), /offline/);
+  assert.equal(await scanDeposit(next(), params), null);
+  const payment = await scanDeposit(next(), params);
+  assert.equal(payment.confirmations, 3);
+  assert.deepEqual(await scanDeposit(next(), params), payment);
+});
 
-test("historical lookup finds the same deposit without scanning to tip",async()=>{
- const c=chain(100000)
- let fetched=0
- const proof=await scanDeposit({...c,range:async(a,b)=>{fetched+=b-a+1;return c.range(a,b)}},params)
- assert.equal(proof.height,101)
- assert(fetched<240)
-})
+test("historical lookup finds the same deposit without scanning to tip", async () => {
+  const c = chain(100000);
+  let fetched = 0;
+  const proof = await scanDeposit(
+    {
+      ...c,
+      range: async (a, b) => {
+        fetched += b - a + 1;
+        return c.range(a, b);
+      },
+    },
+    params,
+  );
+  assert.equal(proof.height, 101);
+  assert(fetched < 240);
+});
+
+test("text masquerading as a binary transaction id cannot be credited", async () => {
+  const c = chain();
+  await assert.rejects(
+    scanDeposit(
+      {
+        ...c,
+        range: async (a, b) =>
+          (await c.range(a, b)).map((x) => ({
+            ...x,
+            vtx: x.vtx.map((t) => ({ ...t, txid: "1".repeat(32) })),
+          })),
+      },
+      params,
+    ),
+    /Review required/,
+  );
+});
