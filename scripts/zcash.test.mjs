@@ -190,3 +190,11 @@ test("text masquerading as a binary transaction id cannot be credited", async ()
     /Review required/,
   );
 });
+
+import { rehearse } from "../showcase/rehearse.mjs";
+test("browser recovery exercises use the worker decisions", async () => {
+  assert.equal(await rehearse(0), null);
+  assert.equal((await rehearse(1)).height, 101);
+  await assert.rejects(rehearse(2), /Review required/);
+  await assert.rejects(rehearse(3), /reorg/);
+});
