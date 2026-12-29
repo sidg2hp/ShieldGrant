@@ -8,6 +8,7 @@ try {
   const { handle } = service();
   await assert.rejects(handle({ action: "quote", zec: "0.000000001" }));
   const { id } = await handle({ action: "quote", zec: "0.02" });
+  assert.equal((await handle({action:"status",id})).state,"Quoted")
   const pair = await Promise.all([
     handle({ id, action: "start" }),
     handle({ id, action: "start" }),
