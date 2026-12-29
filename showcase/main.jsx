@@ -1,5 +1,6 @@
+import { Share } from "./Share.jsx";
 import { Books, Portfolio } from "./Books.jsx";
-import { remaining } from "./amount.mjs";
+import { remaining, initialAmount } from "./amount.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -475,7 +476,7 @@ function App() {
   const [list, setList] = useState(saved),
     [page, go] = useState(currentPage),
     [project, select] = useState(first),
-    [amount, change] = useState("0.0125"),
+    [amount, change] = useState(() => initialAmount(location.hash)),
     [tx, show] = useState(null),
     [progress, step] = useState(-1),
     [busy, wait] = useState(false),
@@ -493,6 +494,8 @@ function App() {
     } catch {}
   };
   useEffect(() => {
+    if (location.hash.startsWith("#demo="))
+      history.replaceState(null, "", "#campaign");
     const back = () => {
       go(currentPage());
       fail("");
@@ -846,6 +849,9 @@ function App() {
                     <small className="center">
                       <ShieldCheck /> No wallet needed. No funds move.
                     </small>
+                    {project.id === first.id && valid && (
+                      <Share key={zats} zats={zats} />
+                    )}
                   </>
                 )}
                 {state.receipt && (

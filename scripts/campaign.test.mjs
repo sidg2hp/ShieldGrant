@@ -53,3 +53,17 @@ test("only funded escrows count toward reserves", () => {
   const row = { entries: [], escrow: "5", payout: "0" };
   assert.equal(portfolio(list, { 0: row, 1: row, 2: row }).escrowTUSD, 5);
 });
+
+import { initialAmount, shareLink } from "../showcase/amount.mjs";
+test("shared demos carry a bounded amount and cannot override a recipient", () => {
+  for (const n of [1, 500000, 125000000])
+    assert.equal(Number(initialAmount(new URL(shareLink(n)).hash)), n / 1e8);
+  for (const hash of [
+    "#demo=1&to=bad",
+    "#demo=0",
+    "#demo=125000001",
+    "#demo=1e3",
+  ])
+    assert.equal(initialAmount(hash), "0.0125");
+  assert.throws(() => shareLink(NaN));
+});
