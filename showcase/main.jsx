@@ -899,121 +899,123 @@ function App() {
           Verify pilot <ArrowUpRight />
         </button>
       </footer>
-      <dialog
-        ref={dialog}
-        onCancel={(e) => {
-          if (busy) e.preventDefault();
-        }}
-      >
-        <div className="row">
-          <span className="tag">
-            <Boxes /> Local browser EVM
-          </span>
-          <button
-            aria-label="Close"
-            disabled={busy}
-            onClick={() => dialog.current.close()}
-          >
-            <X />
-          </button>
-        </div>
-        {error && <p role="alert">{error}</p>}
-        {progress === -1 ? (
-          <>
-            <h2>Review donation</h2>
-            <p>
-              Try the real contract with a simulated payment. This demo uses a
-              fixed rate of 800 USDT per ZEC.
-            </p>
-            <div className="line">
-              Simulated payment <b>{amount} ZEC</b>
-            </div>
-            <div className="line">
-              To {project.name}
-              <b>{fmt(usd)} USDT</b>
-            </div>
-            <div className="line">
-              Sponsor bonus
-              <b>
-                {state.total + usd >= project.goal
-                  ? project.bonus + " tUSD"
-                  : "Still locked"}
-              </b>
-            </div>
-            <button className="primary" onClick={donate} disabled={busy}>
-              Run demo donation <Play />
+      {page === "campaign" && (
+        <dialog
+          ref={dialog}
+          onCancel={(e) => {
+            if (busy) e.preventDefault();
+          }}
+        >
+          <div className="row">
+            <span className="tag">
+              <Boxes /> Local browser EVM
+            </span>
+            <button
+              aria-label="Close"
+              disabled={busy}
+              onClick={() => dialog.current.close()}
+            >
+              <X />
             </button>
-          </>
-        ) : progress < 4 ? (
-          <div aria-live="polite">
-            <h2>Processing demo</h2>
-            {phases.map((t, i) => (
-              <div key={t} className="line">
-                {t}
-                {i < progress ? (
-                  <Check />
-                ) : i === progress ? (
-                  "Running"
-                ) : (
-                  "Waiting"
-                )}
-              </div>
-            ))}
           </div>
-        ) : (
-          tx && (
+          {error && <p role="alert">{error}</p>}
+          {progress === -1 ? (
             <>
-              <h2>{tx.paid ? "Match released" : "Donation credited"}</h2>
+              <h2>Review donation</h2>
               <p>
-                {tx.amount} simulated USDT credited.{" "}
-                {tx.paid
-                  ? tx.payout + " tUSD paid once."
-                  : "Sponsor bonus remains locked."}
+                Try the real contract with a simulated payment. This demo uses a
+                fixed rate of 800 USDT per ZEC.
               </p>
-              <div className="success">
-                {[
-                  "Receipt signature verified",
-                  "Payment ID recorded",
-                  tx.paid ? "Escrow paid" : "Escrow funded",
-                ].map((t) => (
-                  <div key={t}>
-                    <Check />
-                    {t}
-                  </div>
-                ))}
+              <div className="line">
+                Simulated payment <b>{amount} ZEC</b>
               </div>
               <div className="line">
-                Payment ID <code>{short(tx.id)}</code>
+                To {project.name}
+                <b>{fmt(usd)} USDT</b>
               </div>
-              <button
-                className="primary"
-                disabled={busy || replayed}
-                onClick={() =>
-                  run(async () => {
-                    await machines.current.get(project.id).replay();
-                    replay(true);
-                  })
-                }
-              >
-                {replayed
-                  ? "Replay rejected · Balance unchanged"
-                  : "Try duplicate receipt"}{" "}
-                <RotateCcw />
+              <div className="line">
+                Sponsor bonus
+                <b>
+                  {state.total + usd >= project.goal
+                    ? project.bonus + " tUSD"
+                    : "Still locked"}
+                </b>
+              </div>
+              <button className="primary" onClick={donate} disabled={busy}>
+                Run demo donation <Play />
               </button>
-              <div className="row actions">
-                <button className="link" onClick={() => download(tx.receipt)}>
-                  Save receipt <Download />
-                </button>
-                <label className="link">
-                  Check receipt <FileCheck2 />
-                  <input type="file" accept=".json" onChange={checkFile} />
-                </label>
-              </div>
-              <small role="status">{verified}</small>
             </>
-          )
-        )}
-      </dialog>
+          ) : progress < 4 ? (
+            <div aria-live="polite">
+              <h2>Processing demo</h2>
+              {phases.map((t, i) => (
+                <div key={t} className="line">
+                  {t}
+                  {i < progress ? (
+                    <Check />
+                  ) : i === progress ? (
+                    "Running"
+                  ) : (
+                    "Waiting"
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            tx && (
+              <>
+                <h2>{tx.paid ? "Match released" : "Donation credited"}</h2>
+                <p>
+                  {tx.amount} simulated USDT credited.{" "}
+                  {tx.paid
+                    ? tx.payout + " tUSD paid once."
+                    : "Sponsor bonus remains locked."}
+                </p>
+                <div className="success">
+                  {[
+                    "Receipt signature verified",
+                    "Payment ID recorded",
+                    tx.paid ? "Escrow paid" : "Escrow funded",
+                  ].map((t) => (
+                    <div key={t}>
+                      <Check />
+                      {t}
+                    </div>
+                  ))}
+                </div>
+                <div className="line">
+                  Payment ID <code>{short(tx.id)}</code>
+                </div>
+                <button
+                  className="primary"
+                  disabled={busy || replayed}
+                  onClick={() =>
+                    run(async () => {
+                      await machines.current.get(project.id).replay();
+                      replay(true);
+                    })
+                  }
+                >
+                  {replayed
+                    ? "Replay rejected · Balance unchanged"
+                    : "Try duplicate receipt"}{" "}
+                  <RotateCcw />
+                </button>
+                <div className="row actions">
+                  <button className="link" onClick={() => download(tx.receipt)}>
+                    Save receipt <Download />
+                  </button>
+                  <label className="link">
+                    Check receipt <FileCheck2 />
+                    <input type="file" accept=".json" onChange={checkFile} />
+                  </label>
+                </div>
+                <small role="status">{verified}</small>
+              </>
+            )
+          )}
+        </dialog>
+      )}
     </>
   );
 }

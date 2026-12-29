@@ -61,6 +61,21 @@ try {
     "ShieldGrant",
     "Open-source donors want privacy. Sponsors need evidence before they release a match.",
   );
+  await click("0.005");
+  await p.getByText("Share this demo amount").click();
+  await click("Create QR");
+  await see("Save QR");
+  assert(
+    await p.locator("img[alt*=QR]").evaluate((i) => i.naturalWidth === 480),
+  );
+  const link = await p.getByLabel("Demo link").inputValue();
+  assert.equal(link, "https://sidg2hp.github.io/ShieldGrant/#demo=500000");
+  const tab = await browser.newPage();
+  await tab.goto(p.url().split("#")[0] + new URL(link).hash);
+  assert.equal(await tab.locator("#amount").inputValue(), "0.005");
+  assert.equal(await tab.locator("dialog[open]").count(), 0);
+  await tab.close();
+  await click("Full goal");
   await click("Privacy");
   await p.mouse.wheel(0, 420);
   await shot(
@@ -145,6 +160,22 @@ try {
     "Download the receipt and change its amount. The local checker rejects the altered file.",
   );
   await click("Close");
+  await p.getByText("Credit history (2)").click();
+  const [csv] = await Promise.all([
+    p.waitForEvent("download"),
+    click("Export CSV"),
+  ]);
+  assert.equal(
+    fs.readFileSync(await csv.path(), "utf8").split("\r\n")[2],
+    "2,750000,6,10,5",
+  );
+  await click("Sponsor desk");
+  await see("5 tUSD reserved");
+  await see("5 tUSD paid");
+  await click("Hide sponsor details");
+  assert.equal(await p.getByText("Wallet recovery").count(), 0);
+  assert.equal(await p.getByText("5 tUSD paid").count(), 0);
+  await click("Show sponsor details");
   await click("Settlement proof");
   await shot(
     "The real pilot",
@@ -187,6 +218,20 @@ try {
     }
     await p.context().setOffline(false);
   }
+  await p.context().setOffline(true);
+  for (const [label, result] of [
+    ["Two confirmations", "Wait for another block"],
+    ["Third confirmation", "Recovered at block 101"],
+    ["Duplicate output", "Two matching outputs"],
+    ["Changed block", "Retry the scan"],
+  ]) {
+    await click(label);
+    await see(result);
+  }
+  await p.context().setOffline(false);
+  console.log(
+    "PASS offline scanner, QR landing, redacted desk and escrow statement",
+  );
   await p.setViewportSize({ width: 375, height: 812 });
   for (const name of ["Settlement proof", "Sponsor desk", "Campaign"]) {
     await click(name);
