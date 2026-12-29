@@ -39,6 +39,7 @@ type Job = {
   minimum: string;
   zec: string;
   deposit?: string;
+  reason?: string;
   refund?: string;
   expiry: number;
   tx?: string;
@@ -485,7 +486,7 @@ export default function Home() {
                       {j.state === "Refunded"
                         ? "Swap refunded. Check your refund address. No match credit was issued."
                         : j.state === "Review"
-                          ? "Manual review required. Keep your receipt and check the original transfer."
+                          ? (j.reason || "Manual review required") + ". Keep this receipt and do not resend."
                           : j.state === "Verified"
                             ? "Payment confirmed. Waiting for the testnet receipt."
                             : "Waiting for confirmation. Save this private link and avoid sending twice."}
