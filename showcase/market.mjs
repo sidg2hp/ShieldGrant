@@ -15,8 +15,10 @@ export function previewRequest(time) {
     confidentiality: "public",
   };
 }
-export function inspectPreview(data, time) {
-  const req = previewRequest(time),
+export function inspectPreview(data, time, mode = "public") {
+  if (!["public", "basic", "advanced"].includes(mode))
+    throw Error("Invalid route");
+  const req = { ...previewRequest(time), confidentiality: mode },
     r = data.quoteRequest,
     q = data.quote;
   if (
