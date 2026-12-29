@@ -67,6 +67,11 @@ try {
     "5",
     1000,
   );
+  const parallel=await deploy(c,signer.address,beneficiary,payout,"10","5",1000)
+  const foreign=message("parallel")
+  foreign.settledAt=(await c.pub.getBlock()).timestamp
+  const signature=await sign(foreign)
+  await assert.rejects(c.send({address:parallel.address,abi:c.abi,functionName:"submit",args:[foreign,signature]}),/invalid signer/)
   const recover = () =>
     c.send({ address: empty.address, abi: c.abi, functionName: "recover" });
   await assert.rejects(recover(), /locked/);
