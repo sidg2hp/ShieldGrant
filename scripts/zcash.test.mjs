@@ -140,3 +140,9 @@ test("both quote endpoints are inclusive",async()=>{
   assert.equal(found.height,height)
  }
 })
+
+test("another matching transaction in a later block requires review",async()=>{
+ const c=chain(180)
+ const range=async(a,b)=>(await c.range(a,b)).map(x=>x.height===134?{...x,vtx:[{txid:hash(1),vout:[output()]}]}:x)
+ await assert.rejects(scanDeposit({...c,range},params),/Review required/)
+})
