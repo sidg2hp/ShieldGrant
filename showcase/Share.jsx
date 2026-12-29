@@ -11,6 +11,22 @@ export function Share({ zats }) {
       set("Select the link above to copy");
     }
   }
+  const [png, render] = useState("");
+  async function generate() {
+    try {
+      const qr = await import("qrcode");
+      render(
+        await qr.default.toDataURL(url, {
+          width: 480,
+          margin: 4,
+          errorCorrectionLevel: "M",
+          color: { dark: "#132f29" },
+        }),
+      );
+    } catch {
+      set("QR unavailable. Use the link instead.");
+    }
+  }
   return (
     <details className="books">
       <summary>Share this demo amount</summary>
@@ -27,6 +43,25 @@ export function Share({ zats }) {
         Copy link
       </button>{" "}
       <small role="status">{status}</small>
+      <div className="posting">
+        {png ? (
+          <>
+            <img
+              src={png}
+              alt="QR for the wallet-free demo"
+              width="160"
+              height="160"
+            />
+            <a download="shieldgrant-demo.png" href={png}>
+              Save QR
+            </a>
+          </>
+        ) : (
+          <button className="link" onClick={generate}>
+            Create QR
+          </button>
+        )}
+      </div>
     </details>
   );
 }
