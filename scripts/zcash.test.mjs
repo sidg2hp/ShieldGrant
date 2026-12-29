@@ -120,3 +120,9 @@ test("only checksummed mainnet t1 and t3 refund destinations qualify",()=>{
  for(const prefix of ["1cb8","1cbd"]) assert(script(addr(prefix)).length>0)
  for(const value of [addr("1d25"),null,[],params.address+" ", "t1"+"a".repeat(33)])assert.throws(()=>script(value),/Review required/)
 })
+
+test("invalid scan terms never contact the indexer",async()=>{
+ for(const patch of [{amount:"0"},{amount:"1e5"},{start:0},{end:6801},{end:NaN}]){
+  await assert.rejects(scanDeposit({}, {...params,...patch}),/Review required/)
+ }
+})
