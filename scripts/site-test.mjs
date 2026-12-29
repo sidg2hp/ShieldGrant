@@ -58,8 +58,8 @@ try {
   await p.screenshot({ path: ".local/small.jpg" });
   await p.setViewportSize({ width: 1440, height: 900 });
   await shot(
-    "ShieldGrant",
-    "Open-source donors want privacy. Sponsors need evidence before they release a match.",
+    "The USDT arrived. The ZEC hash didn’t.",
+    "Can a sponsor verify the payment without asking the donor to reveal a wallet?",
   );
   await click("0.005");
   await p.getByText("Share this demo amount").click();
@@ -85,8 +85,8 @@ try {
   await p.evaluate(() => scrollTo(0, 0));
   await click("Sponsor desk");
   await shot(
-    "Our recovery project",
-    "ShieldGrant v1.1 proposes reusable recovery tests and a guide for missing Zcash transaction IDs.",
+    "A grant for recovery tools",
+    "The sponsor approves the terms up front. Our v1.1 toolkit lets maintainers replay a missing transaction ID offline.",
   );
   await click("New campaign");
   for (const [key, value] of Object.entries({
@@ -182,9 +182,17 @@ try {
     "We sent 0.0015 shielded ZEC through Noir Wallet and NEAR Intents. Our wallet received 1.166633 USDT on BSC.",
   );
   await p.locator("summary").first().click();
+  if (process.env.PITCH) {
+    await click("Third confirmation");
+    await see("Recovered at block 101");
+    await p
+      .locator(".rehearsal")
+      .last()
+      .evaluate((e) => e.scrollIntoView({ block: "center" }));
+  }
   await shot(
-    "A missing transaction ID",
-    "The pilot needed help. In replay, our updated worker found the Zcash output and checked BSC finality automatically.",
+    "The missing hash",
+    "The pilot needed help. Our worker recovered the hash in replay. Try three confirmations or a duplicate in the scanner.",
   );
   await click("Verify on BSC");
   await see(
@@ -192,10 +200,12 @@ try {
     30000,
   );
   console.log(await p.locator("[aria-live]").innerText());
-  await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await p
+    .locator("[aria-live]")
+    .evaluate((e) => e.scrollIntoView({ block: "center" }));
   await shot(
     "Verify it yourself",
-    "The testnet contract paid five test credits. Check the signer and transfer at sidg2hp.github.io/ShieldGrant/",
+    "Five test credits paid once. Verify the signer and transfer at sidg2hp.github.io/ShieldGrant/#proof",
   );
   if (slides.length)
     fs.writeFileSync(".local/slides.json", JSON.stringify(slides));
