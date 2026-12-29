@@ -37,3 +37,28 @@ export function Books({ state, download }) {
     </details>
   );
 }
+
+import { portfolio } from "./accounts.mjs";
+export function Portfolio({ list, stats, download }) {
+  const report = portfolio(list, stats);
+  return (
+    <section className="paper">
+      <h2>Escrow statement</h2>
+      <p className="small">
+        This tab · {report.campaigns} funded campaigns · {report.credits}{" "}
+        simulated credits
+      </p>
+      <div className="posting">
+        <b>{report.simulatedUSDT} USDT credited</b>
+        <span>{report.escrowTUSD} tUSD reserved</span>
+        <span>{report.paidTUSD} tUSD paid</span>
+      </div>
+      <button
+        className="link"
+        onClick={() => download(report, "demo-sponsor-totals.json")}
+      >
+        Download totals
+      </button>
+    </section>
+  );
+}

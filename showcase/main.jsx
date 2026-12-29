@@ -1,4 +1,4 @@
-import { Books } from "./Books.jsx";
+import { Books, Portfolio } from "./Books.jsx";
 import { remaining } from "./amount.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -284,7 +284,7 @@ function Proof() {
     </section>
   );
 }
-function Desk({ list, update, open }) {
+function Desk({ list, update, open, stats }) {
   const [creating, toggle] = useState(false);
   function submit(e) {
     e.preventDefault();
@@ -317,6 +317,7 @@ function Desk({ list, update, open }) {
           fund the bonus in a private browser EVM. All roles run on this device.
         </p>
       </div>
+      <Portfolio list={list} stats={stats} download={download} />
       <div className="paper">
         <div className="row">
           <h2>Release proposals</h2>
@@ -615,7 +616,7 @@ function App() {
       <main>
         {error && !dialog.current?.open && <p role="alert">{error}</p>}
         {page === "desk" ? (
-          <Desk list={list} update={update} open={open} />
+          <Desk stats={stats} list={list} update={update} open={open} />
         ) : page === "proof" ? (
           <Proof />
         ) : (

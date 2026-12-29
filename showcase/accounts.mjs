@@ -14,3 +14,18 @@ export function statement(state) {
     ].join("\r\n") + "\r\n"
   );
 }
+
+export function portfolio(list, stats) {
+  const rows = list
+    .filter((x) => x.status === "open" && stats[x.id])
+    .map((x) => stats[x.id]);
+  const entries = rows.flatMap((x) => x.entries);
+  return {
+    scope: "Browser simulation",
+    campaigns: rows.length,
+    credits: entries.length,
+    simulatedUSDT: entries.reduce((sum, x) => sum + x.zats, 0) / 125000,
+    escrowTUSD: rows.reduce((sum, x) => sum + Number(x.escrow), 0),
+    paidTUSD: rows.reduce((sum, x) => sum + Number(x.payout), 0),
+  };
+}

@@ -43,3 +43,13 @@ test("statement contains amounts only and releases the bonus once", async () => 
     "1,500000,4,4,0|2,750000,6,10,5|",
   );
 });
+
+import { portfolio } from "../showcase/accounts.mjs";
+test("only funded escrows count toward reserves", () => {
+  const list = ["open", "pending", "declined", "open"].map((status, id) => ({
+    id,
+    status,
+  }));
+  const row = { entries: [], escrow: "5", payout: "0" };
+  assert.equal(portfolio(list, { 0: row, 1: row, 2: row }).escrowTUSD, 5);
+});
