@@ -15,3 +15,12 @@ test("each receipt reconciles with the escrow and replay leaves history alone", 
     ["4", "10"],
   );
 });
+
+test("a rapid duplicate click cannot race an overfunded close", async () => {
+  const m = await engine(project);
+  const first = m.give(1250001);
+  await assert.rejects(m.give(1), /in progress/);
+  assert.equal((await first).payout, "5");
+  await assert.rejects(m.give(1), /complete/);
+  assert.equal((await m.state()).entries.length, 1);
+});

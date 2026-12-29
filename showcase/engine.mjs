@@ -107,8 +107,20 @@ export async function engine(project) {
       signer: verifier.address,
     };
   }
+  let busy = false;
+  async function exclusive(fn) {
+    if (busy) throw Error("Operation in progress");
+    busy = true;
+    try {
+      return await fn();
+    } finally {
+      busy = false;
+    }
+  }
   async function give(zats) {
-    if (!Number.isSafeInteger(zats) || zats < 1) throw Error("Invalid amount");
+    if (await read(match, grant.abi, "paid")) throw Error("Campaign complete");
+    if (!Number.isSafeInteger(zats) || zats < 1 || zats > 125000000)
+      throw Error("Invalid amount");
     const id = paymentId(keccak256(stringToHex(match + "-" + ++seq)), 0);
     const msg = {
       campaign,
@@ -153,5 +165,9 @@ export async function engine(project) {
     }
     throw Error("Replay accepted unexpectedly");
   }
-  return { state, give, replay };
+  return {
+    state: () => exclusive(state),
+    give: (z) => exclusive(() => give(z)),
+    replay: () => exclusive(replay),
+  };
 }
