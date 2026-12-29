@@ -24,3 +24,9 @@ test("a rapid duplicate click cannot race an overfunded close", async () => {
   await assert.rejects(m.give(1), /complete/);
   assert.equal((await m.state()).entries.length, 1);
 });
+
+import { remaining } from "../showcase/amount.mjs";
+test("one zatoshi left stays selectable in decimal notation", () => {
+  assert.equal(remaining(10, { entries: [{ zats: 1249999 }] }), "0.00000001");
+  assert.equal(remaining(10, undefined, 40), "0.005");
+});

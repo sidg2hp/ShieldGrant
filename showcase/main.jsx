@@ -1,3 +1,4 @@
+import { remaining } from "./amount.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -505,7 +506,7 @@ function App() {
       update(list.map((a) => (a.id === p.id ? p : a)));
       select(p);
       setTab("Release");
-      change(String(x.goal / 800));
+      change(remaining(x.goal, stats[x.id]));
       navigate("campaign");
     });
   }
@@ -775,16 +776,11 @@ function App() {
                     </div>
                     <div className="choices">
                       {[0.2, 0.4, 0.6, 1].map((x) => {
-                        const n = Number(
-                          (
-                            (x * Math.max(0, project.goal - state.total)) /
-                            800
-                          ).toFixed(8),
-                        );
+                        const n = remaining(project.goal, state, x * 100);
                         return (
                           <button
                             key={x}
-                            aria-pressed={n === Number(amount)}
+                            aria-pressed={Number(n) === Number(amount)}
                             onClick={() => change(String(n))}
                           >
                             {x === 1
@@ -834,7 +830,7 @@ function App() {
                     onClick={() => {
                       machines.current.delete(project.id);
                       save(project, undefined);
-                      change(String(project.goal / 800));
+                      change(remaining(project.goal));
                     }}
                   >
                     <RotateCcw /> Reset local campaign
