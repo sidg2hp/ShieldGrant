@@ -1,3 +1,4 @@
+import { Books } from "./Books.jsx";
 import { remaining } from "./amount.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -71,7 +72,7 @@ function saved() {
     return fresh();
   }
 }
-function download(data) {
+function download(data, name = "shieldgrant-receipt.json") {
   const blob = new Blob(
     [
       JSON.stringify(
@@ -85,7 +86,7 @@ function download(data) {
   const url = URL.createObjectURL(blob),
     a = document.createElement("a");
   a.href = url;
-  a.download = "shieldgrant-receipt.json";
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
@@ -835,6 +836,9 @@ function App() {
                   >
                     <RotateCcw /> Reset local campaign
                   </button>
+                )}
+                {state.entries?.length > 0 && (
+                  <Books state={state} download={download} />
                 )}
               </aside>
             </div>
