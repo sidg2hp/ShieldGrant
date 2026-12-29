@@ -1,3 +1,4 @@
+import { Partners } from "./Partners.jsx";
 import { Recovery } from "./Recovery.jsx";
 import { Share } from "./Share.jsx";
 import { Books, Portfolio } from "./Books.jsx";
@@ -283,6 +284,7 @@ function Proof() {
           {ok && <LocalCheck expected={status.paymentId} />}
         </article>
       </div>
+      <Partners />
       <Recovery />
     </section>
   );
