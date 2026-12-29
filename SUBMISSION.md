@@ -8,7 +8,7 @@
 
 - [Source and setup](https://github.com/sidg2hp/ShieldGrant)
 - [Wallet-free app](https://sidg2hp.github.io/ShieldGrant/)
-- [Captioned pitch](https://sidg2hp.github.io/ShieldGrant/pitch.mp4)
+- [Narrated pitch](https://sidg2hp.github.io/ShieldGrant/pitch.mp4)
 - Publish the introduction below on X and paste its permalink into the form.
 
 ## Shielded Labs × NoirWallet
@@ -19,7 +19,7 @@ Confirm registration and team details in HackQuest. Select the track and check a
 
 Open-source privacy maintainers need funding they can use without requiring every supporter to hold the same asset. ShieldGrant lets a donor pay from a shielded ZEC balance while the maintainer receives USDT on BNB Smart Chain. After a finalized transfer, a verifier signs a receipt. A sponsor-funded contract on BSC testnet counts that payment once and releases test credits when the campaign reaches its goal.
 
-Our self-directed pilot turned 0.0015 ZEC into 1.166632849743495003 USDT on BSC mainnet. Five test credits were released after assisted verification. We then replayed the same settlement locally with automatic Zcash lookup and verified a single payout despite a restart.
+The demo features our own open-source recovery project with simulated funding. Our earlier self-directed pilot turned 0.0015 ZEC into 1.166632849743495003 USDT on BSC mainnet. Five test credits were released after assisted verification. We then replayed the same settlement locally with automatic Zcash lookup and verified a single payout despite a restart.
 
 The swap deposit is transparent. The provider can observe the route, and timing and amounts may correlate. A signed receipt proves what the trusted verifier attests. It cannot prove donor independence or eliminate self-funding. The prototype gives maintainers a BNB settlement path and sponsors an auditable release condition.
 

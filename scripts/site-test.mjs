@@ -50,6 +50,7 @@ try {
     process.env.SITE_URL || "http://127.0.0.1:" + server.address().port,
   );
   await see("Preview donation");
+  await see("Release plan");
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: ".local/site.jpg" });
   await shot(
@@ -65,8 +66,8 @@ try {
   await p.evaluate(() => scrollTo(0, 0));
   await click("Sponsor desk");
   await shot(
-    "A sponsor sets the terms",
-    "Review a release and lock a fixed bonus. Here, every role runs in a private browser EVM.",
+    "Our recovery project",
+    "ShieldGrant v1.1 proposes reusable recovery tests and a guide for missing Zcash transaction IDs.",
   );
   await click("New campaign");
   for (const [key, value] of Object.entries({
@@ -82,6 +83,12 @@ try {
     .getByText("Approve & fund")
     .click();
   await see("Preview donation");
+  await click("Sponsor desk");
+  await p
+    .getByRole("heading", { name: "ShieldGrant", exact: true })
+    .locator("../..")
+    .getByText("View campaign")
+    .click();
   await click("0.005");
   await click("Preview donation");
   await shot(
@@ -139,7 +146,7 @@ try {
     "The real pilot",
     "We sent 0.0015 shielded ZEC through Noir Wallet and NEAR Intents. Our wallet received 1.166633 USDT on BSC.",
   );
-  await p.locator("summary").click();
+  await p.locator("summary").first().click();
   await shot(
     "A missing transaction ID",
     "The pilot needed help. In replay, our updated worker found the Zcash output and checked BSC finality automatically.",

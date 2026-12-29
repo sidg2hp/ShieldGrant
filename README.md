@@ -2,7 +2,7 @@
 
 **Give from shielded ZEC. Receive USDT on BNB Smart Chain. Unlock a sponsor bonus once.**
 
-[Try the demo](https://sidg2hp.github.io/ShieldGrant/) · [Watch the captioned pitch](https://sidg2hp.github.io/ShieldGrant/pitch.mp4) · [Inspect the match transaction](https://testnet.bscscan.com/tx/0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a) · [Validation](VALIDATION.md)
+[Try the demo](https://sidg2hp.github.io/ShieldGrant/) · [Watch the narrated pitch](https://sidg2hp.github.io/ShieldGrant/pitch.mp4) · [Inspect the match transaction](https://testnet.bscscan.com/tx/0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a) · [Validation](VALIDATION.md)
 
 An open-source maintainer can accept a stable asset without managing a Zcash wallet. A donor can pay from a shielded balance without publishing a source address in the sponsor contract. A sponsor can commit a bonus before fundraising and audit each credit afterward.
 
@@ -12,7 +12,7 @@ An open-source maintainer can accept a stable asset without managing a Zcash wal
 
 1. Open the demo. Preview the full goal and run the donation. The browser deploys both Solidity contracts, funds escrow, signs a synthetic EIP-712 receipt and checks the recipient balance.
 2. Try the duplicate. The contract reverts. Save the receipt and check it again in the same dialog. Change its amount to test rejection.
-3. In Sponsor desk, submit a proposal and approve its terms. Choose two smaller payments to see the threshold in action. Proposals stay in local storage. Refreshing resets the EVM. Veil Wallet and Veil Labs are fictional.
+3. In Sponsor desk, submit a proposal and approve its terms. Choose two smaller payments to see the threshold in action. Proposals stay in local storage. Refreshing resets the EVM. The featured [ShieldGrant v1.1 release proposal](RECOVERY.md) belongs to this repository. All funding on this site is simulated.
 4. Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and click Verify on BSC. This makes read-only requests to public RPC providers. It checks the finalized testnet transaction, signer, campaign, consumed payment ID and token transfer.
 
 5. For a private review, expand Compare a transfer privately after verification. Disconnect from the network and enter the BSC mainnet transaction hash. The browser recomputes the payment ID for chain 56 and log indices 0 through 4095. A match links the supplied hash and log index to the signed receipt. Check the actual USDT transfer separately on BSC. Only use a trusted copy of the app.
@@ -21,9 +21,11 @@ An open-source maintainer can accept a stable asset without managing a Zcash wal
 
 ## Reproduce the public app
 
-Use Node 24.13+ and npm. Run npm ci, npm run site, then npm run site:test. The browser test uses Edge by default or CHROME_PATH pointing to a Chromium executable. Set REQUIRE_RPC=1 to require a successful live proof check. Set PITCH=1 for local pitch captures and run node scripts/pitch.mjs with FFmpeg installed to regenerate the video.
+Use Node 24.13+ and npm. Run npm ci, npm run site, then npm run site:test. The browser test uses Edge by default or CHROME_PATH pointing to a Chromium executable. Set REQUIRE_RPC=1 to require a successful live proof check. Set PITCH=1 for local pitch captures. The published video includes synthetic narration. The optional editing script requires FFmpeg and six private voice takes under .local/voice. The app build uses the included MP4.
 
 Serve docs as static files, for example with python -m http.server 8080 --bind 127.0.0.1 --directory docs. The site uses EthereumJS, React and viem. It has no signing service, funded account or wallet connection. The demo signer is ephemeral and cannot authorize the deployed contract. The full wallet adapter, 1Click client, recovery worker and Anvil integration are in the separate application below.
+
+Original project code follows the ISC license declared in package.json unless marked otherwise. The Solidity source carries its own MIT identifier. Third-party dependencies retain their licenses.
 
 ## Local demo
 
@@ -99,7 +101,3 @@ Run from the ShieldGrant directory on Windows with PowerShell 7. This rehearsal 
 - The script journals hashes in manifest-97.json before broadcast. Inspect unconfirmed hashes and nonces before resuming. Never discard the journal to retry an uncertain broadcast. Local demo and live pilot remain isolated from this rehearsal.
 
 The probe now checks 0.00132 and 0.013 ZEC without creating a deposit. On December 27, 2026, the API reported a bridge floor of 132,000 zatoshis. A wallet fee would be additional. Use the local demo to test without spending money.
-
-
-
-

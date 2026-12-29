@@ -666,3 +666,17 @@ textarea {
   flex: none;
   white-space: nowrap;
 }
+
+.sources,
+.sources a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sources {
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  color: var(--a);
+  font-size: 14px;
+}

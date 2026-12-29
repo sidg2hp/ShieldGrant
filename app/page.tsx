@@ -74,7 +74,9 @@ export default function Home() {
     [replayed, replay] = useState(false),
     [sent, mark] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
-    wallet = useRef<NonNullable<ReturnType<typeof getNoirWallet>>["zcash"] | null>(null);
+    wallet = useRef<
+      NonNullable<ReturnType<typeof getNoirWallet>>["zcash"] | null
+    >(null);
   const refresh = async () => set(await api<Summary>("summary"));
   const message = (e: unknown) =>
     error(e instanceof Error ? e.message : "Check your connection and retry.");
@@ -122,16 +124,25 @@ export default function Home() {
       }
       if (!getNoirWallet()) await detectProvider(4000).catch(() => null);
       const w = getNoirWallet()?.zcash;
-      if (!w) throw Error("Noir is unavailable on this page. Allow Noir Wallet to access localhost in your browser's extension settings, then refresh.");
-      const account = (await w.getAccounts()) ?? await w.connect();
-      if (!account?.transparent?.startsWith("t1") || !account.shielded?.startsWith("u1"))
+      if (!w)
+        throw Error(
+          "Noir is unavailable on this page. Allow Noir Wallet to access localhost in your browser's extension settings, then refresh.",
+        );
+      const account = (await w.getAccounts()) ?? (await w.connect());
+      if (
+        !account?.transparent?.startsWith("t1") ||
+        !account.shielded?.startsWith("u1")
+      )
         throw Error(
           "Select a Zcash mainnet account in Noir with a Legacy t1 refund address and a shielded u1 address.",
         );
       wallet.current = w;
       refund = account.transparent;
     }
-    const order = await api<Job>("quote", { zec: s.pilot ? "0.0015" : amount, refund });
+    const order = await api<Job>("quote", {
+      zec: s.pilot ? "0.0015" : amount,
+      refund,
+    });
     job(order);
     mark(false);
     replay(false);
@@ -204,7 +215,7 @@ export default function Home() {
         <div className="crumb">
           <span>Open-source grants</span>
           <ChevronRight size={14} />
-          Veil Wallet
+          ShieldGrant
         </div>
         <div className="layout">
           <article>
@@ -221,16 +232,16 @@ export default function Home() {
                 </span>
               </div>
               <h1>
-                Veil Wallet <span>v1.0</span>
+                ShieldGrant <span>v1.1</span>
               </h1>
               <p className="intro">
-                Help ship a private, open-source wallet that makes shielded
-                Zcash payments simple on mobile.
+                Help maintainers recover Zcash payments with missing transaction
+                IDs.
               </p>
               <div className="author">
-                <span className="avatar">V</span>Veil Labs{" "}
+                <span className="avatar">S</span>sidg2hp{" "}
                 <ShieldCheck size={16} color="#6945db" />
-                <span>Demo maintainer</span>
+                <span>Project maintainer</span>
               </div>
               <nav>
                 {sections.map((x, i) => (
@@ -247,14 +258,13 @@ export default function Home() {
                 <>
                   <h2>What your donation funds</h2>
                   <p>
-                    Veil Wallet is a fictional release campaign for this
-                    prototype. The proposed release includes a guided wallet
-                    backup, accessible payment previews and a public test suite.
+                    The proposed release adds reusable outage fixtures and a
+                    recovery guide. The earlier self-funded pilot is separate.
                   </p>
                   <p>
-                    A sponsor has pledged a one-time bonus when the campaign
-                    reaches its goal. The bonus uses test tokens with no
-                    monetary value.
+                    The prototype demonstrates a one-time bonus when the
+                    campaign reaches its goal. The bonus uses test tokens with
+                    no monetary value.
                   </p>
                 </>
               ) : tab === 1 ? (
@@ -366,18 +376,22 @@ export default function Home() {
                       <span className="coin">Z</span>ZEC
                     </b>
                   </div>
-                  {s?.pilot ? <p>Pilot limit · 0.0015 ZEC plus wallet fees</p> : <div className="amounts">
-                    {["0.005", "0.01", "0.0125", "0.025"].map((a) => (
-                      <button
-                        type="button"
-                        key={a}
-                        className={a === amount ? "selected" : ""}
-                        onClick={() => change(a)}
-                      >
-                        {a}
-                      </button>
-                    ))}
-                  </div>}
+                  {s?.pilot ? (
+                    <p>Pilot limit · 0.0015 ZEC plus wallet fees</p>
+                  ) : (
+                    <div className="amounts">
+                      {["0.005", "0.01", "0.0125", "0.025"].map((a) => (
+                        <button
+                          type="button"
+                          key={a}
+                          className={a === amount ? "selected" : ""}
+                          onClick={() => change(a)}
+                        >
+                          {a}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <button
                     disabled={
                       !s ||
@@ -432,9 +446,7 @@ export default function Home() {
                       </small>
                     </>
                   )}
-                  <small>
-                    Expires {new Date(j.expiry).toUTCString()}
-                  </small>
+                  <small>Expires {new Date(j.expiry).toUTCString()}</small>
                   <button
                     className="primary"
                     disabled={busy}

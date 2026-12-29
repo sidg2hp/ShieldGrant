@@ -42,7 +42,7 @@ try {
   );
   await pause(3600);
   await caption(
-    "A sponsor pledges 5 test credits if Veil Wallet reaches its $10 release goal.",
+    "A sponsor pledges 5 test credits if ShieldGrant reaches its $10 release goal.",
   );
   await pause(4400);
   await press("Privacy");

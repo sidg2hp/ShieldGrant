@@ -35,13 +35,13 @@ import { hash, contract, explorer, verify } from "./proof.mjs";
 import "./style.css";
 const repo = "https://github.com/sidg2hp/ShieldGrant";
 const first = {
-  id: "veil",
-  name: "Veil Wallet",
-  version: "v1.0",
-  author: "Veil Labs",
-  desc: "Help ship a private, open-source mobile wallet that makes shielded Zcash payments simple.",
+  id: "recovery-v11",
+  name: "ShieldGrant",
+  version: "v1.1",
+  author: "sidg2hp",
+  desc: "Help maintainers trace a Zcash donation when the swap provider leaves out its transaction ID.",
   detail:
-    "The first release pairs a readable fee preview with local wallet backups and a public test suite. The sponsor has reserved five test credits for the moment the release reaches its funding goal.",
+    "We recovered our own missing payment ID in a replay. The next release will add reusable outage fixtures and a recovery guide for other maintainers.",
   goal: 10,
   bonus: 5,
   status: "open",
@@ -56,23 +56,16 @@ const phases = [
   "Signed receipt",
   "Sponsor contract",
 ];
-const fresh = () => [
-  first,
-  {
-    ...first,
-    id: "grant",
-    name: "ShieldGrant",
-    author: "ShieldGrant",
-    version: "v1.1",
-    desc: "Expand the open-source Zcash recovery test suite to cover delayed deposits and provider outages.",
-    detail:
-      "Publish replayable fixtures and operator guidance for the settlement worker.",
-    status: "pending",
-  },
-];
+const fresh = () => [first];
 function saved() {
   try {
-    return JSON.parse(localStorage.getItem("sg-projects") || "null") || fresh();
+    const rows = JSON.parse(localStorage.getItem("sg-projects") || "null");
+    return [
+      first,
+      ...(Array.isArray(rows)
+        ? rows.filter((x) => x && !["veil", "grant", first.id].includes(x.id))
+        : []),
+    ];
   } catch {
     return fresh();
   }
@@ -173,9 +166,9 @@ function Proof() {
         </div>
         <h1>Follow the match</h1>
         <p>
-          One payment crossed two mainnets. The sponsor released test credits on
-          BNB Smart Chain testnet. Independently check the signed receipt and
-          payout below.
+          Before the v1.1 proposal, we tested a payment between our own wallets.
+          The sponsor released test credits on BNB Smart Chain testnet.
+          Independently check the signed receipt and payout below.
         </p>
       </div>
       <div className="pair">
@@ -655,8 +648,26 @@ function App() {
                 </div>
                 {tab === "Release" ? (
                   <>
-                    <h3>What your donation funds</h3>
-                    <p>{project.detail} This campaign is a demonstration.</p>
+                    <h3>What the release adds</h3>
+                    <p>{project.detail} Funding is simulated.</p>
+                    {project.id === first.id && (
+                      <div className="sources">
+                        <a
+                          href={repo + "/blob/main/RECOVERY.md"}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Release plan <ArrowUpRight />
+                        </a>
+                        <a
+                          href={repo + "/blob/main/scripts/zcash.test.mjs"}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Recovery tests <ArrowUpRight />
+                        </a>
+                      </div>
+                    )}
                   </>
                 ) : tab === "Privacy" ? (
                   <>
