@@ -7,6 +7,14 @@ try {
   process.env.SG_LOCAL = JSON.stringify(env);
   const { handle } = service();
   await assert.rejects(handle({ action: "quote", zec: "0.000000001" }));
+  const expiring=service()
+  const quote=await expiring.handle({action:"quote",zec:"0.001"})
+  const old=Date.now
+  try{
+    Date.now=()=>quote.expiry+86400001
+    await expiring.work()
+    assert.equal((await expiring.handle({id:quote.id,action:"status"})).state,"Review")
+  }finally{Date.now=old;expiring.close()}
   const { id } = await handle({ action: "quote", zec: "0.02" });
   assert.equal((await handle({action:"status",id})).state,"Quoted")
   const pair = await Promise.all([
@@ -23,7 +31,7 @@ try {
   const resumed = service()
   await resumed.work()
   assert.equal((await resumed.handle({id,action:"status"})).relay,saved.relay)
-  assert.deepEqual(resumed.counts(),{Credited:1})
+  assert.deepEqual(resumed.counts(),{Credited:1,Review:1})
   const summary = await resumed.handle({ action: "summary" });
   assert.equal(summary.total, "16");
   assert(summary.paid);
