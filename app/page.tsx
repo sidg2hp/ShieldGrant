@@ -23,6 +23,7 @@ import { capacity } from "../lib/capacity.mjs";
 import Landscape from "./Landscape";
 import { NoirZcashWalletAdapter } from "@rhea-finance/zcash-wallet-adapter/noir-wallet";
 type Summary = {
+  mode: "public" | "basic" | "advanced";
   live: boolean;
   pilot: boolean;
   paid: boolean;
@@ -34,6 +35,7 @@ type Summary = {
   deadline: number;
 };
 type Job = {
+  mode: "public" | "basic" | "advanced";
   id: string;
   state: string;
   net: string;
@@ -384,6 +386,12 @@ export default function Home() {
                       <span className="coin">Z</span>ZEC
                     </b>
                   </div>
+                  {s?.live && (
+                    <p>
+                      NEAR route · {s.mode}. The Zcash deposit and BSC payout
+                      remain public.
+                    </p>
+                  )}
                   {s?.pilot ? (
                     <p>Pilot limit · 0.0015 ZEC plus wallet fees</p>
                   ) : (
@@ -455,6 +463,12 @@ export default function Home() {
                           fee {fee} ZEC. Check the actual fee in Noir.
                         </small>
                       )}
+                      <small>
+                        NEAR route · {j.mode}
+                        {j.mode !== "public"
+                          ? " · Confidential swap requested. Only the intermediate swap is private."
+                          : ""}
+                      </small>
                       <small>Mainnet beneficiary</small>
                       <code>{s.beneficiary}</code>
                       <p>

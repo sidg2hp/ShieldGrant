@@ -1,21 +1,10 @@
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
 import { previewRequest, inspectPreview } from "../showcase/market.mjs";
 const endpoint = "https://1click.chaindefuser.com/v0/";
 const timeout = () => AbortSignal.timeout(22000);
-function partnerKey() {
-  if (process.env.ONECLICK_JWT) return process.env.ONECLICK_JWT.trim();
-  try {
-    return readFileSync(
-      new URL("../.local/near-partner.txt", import.meta.url),
-      "utf8",
-    ).trim();
-  } catch (error) {
-    if (error.code === "ENOENT") return "";
-    throw error;
-  }
-}
+import { partnerKey } from "./partner.mjs";
 async function post(path, body, key, session) {
   const result = await fetch(endpoint + path, {
     method: "POST",
@@ -37,18 +26,12 @@ async function post(path, body, key, session) {
 async function run() {
   const key = partnerKey();
   if (!key && !process.argv.includes("--session-only")) throw Error("no-key");
-  const { createIntentSignerViem, IntentsSDK, VersionedNonceBuilder } =
-    createRequire(new URL("../.local/package.json", import.meta.url))(
-      "@defuse-protocol/intents-sdk",
-    );
-  const clock = await fetch(endpoint + "tokens", {
-    redirect: "error",
-    signal: timeout(),
-  });
-  const time = Date.parse(clock.headers.get("date"));
-  await clock.body?.cancel();
-  if (!clock.ok || !Number.isFinite(time)) throw Error();
+  const recordings = {};
   async function login() {
+    const { createIntentSignerViem, IntentsSDK, VersionedNonceBuilder } =
+      createRequire(new URL("../.local/package.json", import.meta.url))(
+        "@defuse-protocol/intents-sdk",
+      );
     const signer = createIntentSignerViem({
       signer: privateKeyToAccount(generatePrivateKey()),
     });
@@ -74,6 +57,13 @@ async function run() {
     );
     return auth.accessToken;
   }
+  const clock = await fetch(endpoint + "tokens", {
+    redirect: "error",
+    signal: timeout(),
+  });
+  const time = Date.parse(clock.headers.get("date"));
+  await clock.body?.cancel();
+  if (!clock.ok || !Number.isFinite(time)) throw Error();
   let session;
   for (const mode of ["basic", "advanced"]) {
     const body = { ...previewRequest(time), confidentiality: mode, dry: true };
@@ -88,11 +78,45 @@ async function run() {
       continue;
     }
     const { net, minimum } = inspectPreview(data, time, mode);
+    if (process.argv.includes("--record")) {
+      const quote = {};
+      for (const field of [
+        "amountIn",
+        "amountInFormatted",
+        "amountInUsd",
+        "minAmountIn",
+        "amountOut",
+        "amountOutFormatted",
+        "amountOutUsd",
+        "minAmountOut",
+      ]) {
+        if (
+          !["string", "number"].includes(typeof data.quote[field]) ||
+          !/^\d+(\.\d+)?$/.test(data.quote[field])
+        )
+          throw Error("Unexpected field");
+        quote[field] = data.quote[field];
+      }
+      const clean = {
+        quoteRequest: body,
+        quote,
+        signature: data.signature,
+        timestamp: data.timestamp,
+      };
+      inspectPreview(clean, time, mode);
+      recordings[mode] = clean;
+    }
     console.log(
       "Provider returned requested mode and verified quote amounts (USDT)",
       net,
       minimum,
     );
+  }
+  if (recordings.basic && recordings.advanced) {
+    const text = JSON.stringify({ time, ...recordings }, null, 2) + "\n";
+    if ((key && text.includes(key)) || (session && text.includes(session)))
+      throw Error();
+    writeFileSync(new URL("../showcase/estimates.json", import.meta.url), text);
   }
 }
 run().catch((e) => {

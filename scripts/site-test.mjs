@@ -252,6 +252,8 @@ try {
     );
   }
   await p.context().setOffline(true);
+  await click("Verify both estimates");
+  await see("Both amount signatures verified");
   for (const [label, result] of [
     ["Two confirmations", "Wait for another block"],
     ["Third confirmation", "Recovered at block 101"],

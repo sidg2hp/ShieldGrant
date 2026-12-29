@@ -104,3 +104,28 @@ test("Dry by default, reject forged quote", () => {
   assert(req.dry);
   assert.throws(() => validateQuote(original, req));
 });
+
+import {routeMode} from "../lib/route.mjs"
+import estimates from "../showcase/estimates.json" with {type:"json"}
+import {inspectPreview} from "../showcase/market.mjs"
+test("confidential requests never degrade to public without credentials",async()=>{
+ assert.equal(routeMode(undefined),"public")
+ assert.throws(()=>routeMode("auto","test"))
+ for(const mode of ["basic","advanced"]){
+ assert.throws(()=>routeMode(mode," "))
+ assert.equal(routeMode(mode,"test"),mode)
+ }
+})
+test("recorded quotes verify offline and reject changed terms or wrong modes",()=>{
+ for(const mode of ["basic","advanced"]){
+ const sample=estimates[mode]
+ assert(inspectPreview(sample,estimates.time,mode).covers)
+ assert.throws(()=>inspectPreview(sample,estimates.time,"public"))
+ const copy=structuredClone(sample)
+ copy.quote.amountOut="2000000000000000000"
+ assert.throws(()=>inspectPreview(copy,estimates.time,mode))
+ }
+})
+test("conflicting route at settlement requires review",()=>{
+ assert.throws(()=>settlement(success,{...original,quoteRequest:{confidentiality:"advanced"}}),/Review required/)
+})

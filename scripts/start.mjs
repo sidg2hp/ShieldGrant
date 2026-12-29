@@ -9,6 +9,8 @@ const env = {
 };
 for (const name of ["SPONSOR_TEST_KEY", "RELAY_TEST_KEY", "VERIFIER_TEST_KEY"])
   delete env[name];
+import { configurePartner } from "./partner.mjs";
+configurePartner(env);
 const web = spawn(
   process.execPath,
   [

@@ -1,0 +1,61 @@
+{
+  "time": 1798567650000,
+  "basic": {
+    "quoteRequest": {
+      "dry": true,
+      "swapType": "EXACT_INPUT",
+      "slippageTolerance": 100,
+      "originAsset": "nep141:zec.omft.near",
+      "destinationAsset": "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+      "depositType": "ORIGIN_CHAIN",
+      "recipientType": "DESTINATION_CHAIN",
+      "refundType": "ORIGIN_CHAIN",
+      "refundTo": "t1KRqwQhktLV4BjbNLiuH6pb3AMoszZKcQB",
+      "recipient": "0x1111111111111111111111111111111111111111",
+      "amount": "150000",
+      "deadline": "2026-12-29T18:37:30.000Z",
+      "confidentiality": "basic"
+    },
+    "quote": {
+      "amountIn": "150000",
+      "amountInFormatted": "0.0015",
+      "amountInUsd": "1.283670000000",
+      "minAmountIn": "150000",
+      "amountOut": "1273962692036034000",
+      "amountOutFormatted": "1.273962692036034",
+      "amountOutUsd": "1.272974096987",
+      "minAmountOut": "1261223065115673660"
+    },
+    "signature": "ed25519:2CV4R1bgRYWpvNNE6yHreZSiazJdhyBqv6MS4TnqzMnDXXkAGhF6hQXSSC86UPGSALfGsPBzNGR7TgArjetusjbw",
+    "timestamp": "2026-12-29T18:07:31.151Z"
+  },
+  "advanced": {
+    "quoteRequest": {
+      "dry": true,
+      "swapType": "EXACT_INPUT",
+      "slippageTolerance": 100,
+      "originAsset": "nep141:zec.omft.near",
+      "destinationAsset": "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+      "depositType": "ORIGIN_CHAIN",
+      "recipientType": "DESTINATION_CHAIN",
+      "refundType": "ORIGIN_CHAIN",
+      "refundTo": "t1KRqwQhktLV4BjbNLiuH6pb3AMoszZKcQB",
+      "recipient": "0x1111111111111111111111111111111111111111",
+      "amount": "150000",
+      "deadline": "2026-12-29T18:37:30.000Z",
+      "confidentiality": "advanced"
+    },
+    "quote": {
+      "amountIn": "150000",
+      "amountInFormatted": "0.0015",
+      "amountInUsd": "1.283670000000",
+      "minAmountIn": "150000",
+      "amountOut": "1274259097739628000",
+      "amountOutFormatted": "1.274259097739628",
+      "amountOutUsd": "1.273270272680",
+      "minAmountOut": "1261516506762231720"
+    },
+    "signature": "ed25519:3EWWoc11SiFQ1BPsYYpWXsvhsZoFoqjhndGc1eHSxxtNu9wS4eVQWz8BVt6cSW7cTn7hpXcmJe7K1sCabTMdFjHQ",
+    "timestamp": "2026-12-29T18:07:31.793Z"
+  }
+}

@@ -35,6 +35,8 @@ ShieldGrant lets open-source supporters pay from a shielded ZEC balance while ma
 
 We built a recovery worker and replayed that order locally. It found the matching transparent Zcash output, checked confirmations and verified the finalized BSC transfer. The contract rejects reused payment IDs. No repeat donation was needed.
 
+We verified Basic and Advanced NEAR Confidential Intents quotes separately from the public-route pilot. Judges can check both recorded estimates offline.
+
 Try a duplicate receipt on the campaign page or run the missing-hash exercise at https://sidg2hp.github.io/ShieldGrant/#proof. The public demo simulates donations and verifies the real testnet payout. The provider sees the route, and public amounts and timing may be linked. Sponsors trust the receipt signer.
 
 ## Project name
@@ -55,7 +57,7 @@ Our self-funded pilot turned 0.0015 ZEC into 1.166633 USDT on BSC mainnet. The s
 
 We built an automatic recovery worker and replayed the original order locally. It found the exact Zcash output in the signed quote window, waited for confirmations and checked the finalized USDT transfer. It withheld credit during a simulated outage. A restart after broadcast caused no second payout.
 
-The current checkout uses the Noir Zcash Wallet Adapter to check sync and shielded capacity before approval. The historical payment used Noir via its SDK. Our public demo verifies a fresh, signed 1Click estimate using placeholder addresses. This is the public NEAR route. We make no Confidential Intents claim.
+The current checkout uses the Noir Zcash Wallet Adapter to check sync and shielded capacity before approval. The historical payment used Noir via its SDK. Our public demo verifies a fresh, signed 1Click estimate using placeholder addresses. The funded pilot used public routing. We also integrated opt-in Basic and Advanced NEAR Confidential Intents requests and verified both dry quotes with a partner key. Select Verify both estimates on the proof page to check the signed amounts offline. The mode is checked separately. No confidential swap was funded.
 
 ## Technology
 

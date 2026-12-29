@@ -21,6 +21,7 @@ An open-source maintainer can accept a stable asset without managing a Zcash wal
 
 | Check | What runs | Boundary |
 | --- | --- | --- |
+| Settlement proof → Verify both estimates | [Basic and Advanced confidential dry quotes](NEAR.md) for native ZEC to BSC USDT | Recorded provider responses. Offline signature checks cover amounts. Confidential settlement remains untested. |
 | Settlement proof → Check NEAR estimate | BSC mainnet block time and a signed NEAR Intents 1Click dry quote for 0.0015 native ZEC to USDT | Public route, fixed placeholders, no deposit. The browser contacts PublicNode and 1Click. The estimate never credits a campaign. |
 | Settlement proof → Detect Noir | NoirZcashWalletAdapter discovers the extension locally | No wallet connection. A funded wallet is unnecessary. |
 | Private checkout → Check shielded capacity | The [Noir adapter](https://www.npmjs.com/package/@rhea-finance/zcash-wallet-adapter) checks the primary account, sync status and shielded send-max estimate for the specific deposit | The fee is for send-max. Review the actual amount in Noir. The upgraded adapter was exercised with a synthetic provider. |
