@@ -84,7 +84,12 @@ try {
   await assert.rejects(recover(), /locked/);
   await c.pub.request({ method: "evm_increaseTime", params: [90000] });
   await c.pub.request({ method: "evm_mine", params: [] });
-  await recover();
+  const sponsorBalance=()=>c.pub.readContract({address:empty.credit,abi:artifact("DemoCredit").abi,functionName:"balanceOf",args:[c.wallet.account.address]})
+  const before=await sponsorBalance()
+  await recover()
+  assert.equal(await sponsorBalance()-before,parseEther("5"))
+  await assert.rejects(c.send({address:parallel.address,abi:c.abi,functionName:"recover"}),/locked/)
+  await assert.rejects(relayLate({...late,expiry:late.expiry+999999n}),/expired/)
   await assert.rejects(recover(), /locked/);
   console.log(
     "PASS local EVM: funding, threshold, single payout, duplicates, signature/domain, terms, time bounds and sponsor recovery",
