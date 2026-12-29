@@ -10,7 +10,7 @@
     "probe": "node scripts/probe.mjs",
     "preview": "node scripts/probe.mjs --pilot --preview",
     "preflight": "node scripts/preflight.mjs",
-    "test": "npm run compile && node scripts/test.mjs && node --test scripts/checks.mjs scripts/zcash.test.mjs scripts/request.test.mjs scripts/campaign.test.mjs && node scripts/state.mjs",
+    "test": "npm run compile && node scripts/test.mjs && node --test scripts/checks.mjs scripts/zcash.test.mjs scripts/request.test.mjs scripts/campaign.test.mjs scripts/noir.test.mjs && node scripts/state.mjs",
     "worker": "node scripts/worker.mjs",
     "format": "prettier --write app lib scripts",
     "browser": "node scripts/browser.mjs",

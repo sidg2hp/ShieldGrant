@@ -19,6 +19,7 @@ import {
   Wallet,
   ChevronDown,
 } from "lucide-react";
+import { capacity } from "../lib/capacity.mjs";
 import Landscape from "./Landscape";
 import { NoirZcashWalletAdapter } from "@rhea-finance/zcash-wallet-adapter/noir-wallet";
 type Summary = {
@@ -74,6 +75,7 @@ export default function Home() {
     [copied, copy] = useState(false),
     [replayed, replay] = useState(false),
     [sent, mark] = useState(false);
+  const [fee, setFee] = useState("");
   const dialog = useRef<HTMLDialogElement>(null),
     wallet = useRef<NoirZcashWalletAdapter | null>(null);
   const refresh = async () => set(await api<Summary>("summary"));
@@ -147,6 +149,7 @@ export default function Home() {
       zec: s.pilot ? "0.0015" : amount,
       refund,
     });
+    setFee("");
     job(order);
     mark(false);
     replay(false);
@@ -161,6 +164,7 @@ export default function Home() {
       const w = wallet.current;
       if ((await w.getAccounts())?.transparent !== j.refund)
         throw Error("The connected account changed. Request a fresh quote.");
+      await capacity(w, j);
       await api("check", { id: j.id });
       mark(true);
       history.replaceState(null, "", "#" + j.id);
@@ -433,6 +437,24 @@ export default function Home() {
                   </small>
                   {s?.live && (
                     <>
+                      <button
+                        className="secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          run(async () => {
+                            setFee("");
+                            setFee(await capacity(wallet.current, j));
+                          })
+                        }
+                      >
+                        Check shielded capacity
+                      </button>
+                      {fee && (
+                        <small>
+                          Synced · Shielded funds cover this payment. Send-max
+                          fee {fee} ZEC. Check the actual fee in Noir.
+                        </small>
+                      )}
                       <small>Mainnet beneficiary</small>
                       <code>{s.beneficiary}</code>
                       <p>
@@ -453,7 +475,7 @@ export default function Home() {
                   <small>Expires {new Date(j.expiry).toUTCString()}</small>
                   <button
                     className="primary"
-                    disabled={busy}
+                    disabled={busy || Boolean(s?.live && !fee)}
                     onClick={() => run(send)}
                   >
                     {s?.live ? "Approve in NoirWallet" : "Run demo donation"}
