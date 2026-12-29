@@ -7,7 +7,9 @@ const worker = service(true, recoverOrigin);
 await worker.handle({ action: "summary" });
 console.log("Worker ready. Automatic Zcash deposit verification enabled.");
 let previous="",delay=20000
-for(;;){
+const shutdown=new AbortController()
+for(const signal of ["SIGINT","SIGTERM"])process.once(signal,()=>shutdown.abort())
+while(!shutdown.signal.aborted){
  try{
   await worker.work()
   const next=JSON.stringify(worker.counts())
@@ -18,5 +20,7 @@ for(;;){
   delay=Math.min(300000,delay*2)
   console.warn("Worker cycle failed. Retry in",delay/1000,"seconds.")
  }
- await sleep(delay)
+ await sleep(delay,undefined,{signal:shutdown.signal}).catch(err=>{if(err.name!=="AbortError")throw err})
 }
+
+worker.close()
