@@ -30,7 +30,7 @@ import {
   Globe,
   ClipboardCheck,
 } from "lucide-react";
-import Landscape from "../app/Landscape";
+import Route from "./Route";
 import { hash, contract, explorer, verify } from "./proof.mjs";
 import "./style.css";
 const repo = "https://github.com/sidg2hp/ShieldGrant";
@@ -592,9 +592,19 @@ function App() {
               </button>
             ))}
           </nav>
-          <a href={repo} className="source" target="_blank" rel="noreferrer">
-            <Code2 /> GitHub <ArrowUpRight />
-          </a>
+          <div className="utilities">
+            <a
+              className="watch"
+              href="./pitch.mp4"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Play /> Pitch · 1:29
+            </a>
+            <a href={repo} className="source" target="_blank" rel="noreferrer">
+              GitHub <ArrowUpRight />
+            </a>
+          </div>
         </div>
       </header>
       <main>
@@ -605,64 +615,34 @@ function App() {
           <Proof />
         ) : (
           <>
-            <div className="crumb">
-              <button onClick={() => navigate("desk")}>
-                Open-source grants
-              </button>
-              <span>/</span>
-              {project.name}
-              <span className="right">
-                <Boxes /> Browser demo · No wallet needed
-              </span>
-            </div>
-            <div className="pair">
+            <div className="pair spread">
               <div className="story">
-                <div className="cover">
-                  <Landscape />
-                  <div className="sky" aria-hidden="true">
-                    {Array.from({ length: 15 }, (_, i) => (
-                      <i
-                        key={i}
-                        style={{
-                          left: 7 + ((i * 37) % 88) + "%",
-                          top: 8 + ((i * 17) % 42) + "%",
-                          animationDelay: -i * 0.43 + "s",
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <a
-                    className="film"
-                    href="./pitch.mp4"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Play /> Watch pitch · 1:29
-                  </a>
-                  <div className="legend">
-                    ZEC <span>·····▸</span> NEAR <span>·····▸</span> BSC
-                  </div>
+                <div className="folio">
+                  {project.name} {project.version} <span> / </span>{" "}
+                  {project.author}
                 </div>
+                <h1>
+                  {project.id === first.id ? (
+                    <>
+                      Private giving for
+                      <br />
+                      open source.
+                    </>
+                  ) : (
+                    project.name
+                  )}
+                </h1>
+                <p className="lead">
+                  {project.id === first.id
+                    ? "Support a release from your shielded Zcash balance. The maintainer receives USDT on BNB Smart Chain."
+                    : project.desc}
+                </p>
+                <Route />
                 <button className="pilot" onClick={() => navigate("proof")}>
-                  <span>REAL PILOT</span>
+                  <span>View pilot receipt</span>
                   <b>0.0015 ZEC → 1.166633 USDT</b>
                   <ArrowUpRight />
                 </button>
-                <div className="by">
-                  <span className="tag">
-                    <Code2 /> Open source
-                  </span>
-                  <span className="tag">
-                    <Shield /> Privacy
-                  </span>
-                  <span className="author">
-                    {project.author} <ShieldCheck />
-                  </span>
-                </div>
-                <h1>
-                  {project.name} <em>{project.version}</em>
-                </h1>
-                <p className="lead">{project.desc}</p>
                 <div className="tabs">
                   {["Release", "Privacy", "How it works"].map((x) => (
                     <button
@@ -724,18 +704,9 @@ function App() {
                 </button>
               </div>
               <aside className="paper">
-                <div className="stub">
-                  <span>GRANT RECEIPT</span>
-                  <i aria-hidden="true" /> SG / 01
-                </div>
                 <div className="row">
-                  <span className="badge">
-                    <i />
-                    {state.paid ? "Match released" : "Funding open"}
-                  </span>
-                  <span className="muted">
-                    <Clock3 /> 7-day demo
-                  </span>
+                  <h2>{state.paid ? "Match released" : "Try a donation"}</h2>
+                  <span className="muted">Simulation</span>
                 </div>
                 <div className="money">
                   <strong>${fmt(state.total)}</strong> of ${project.goal} goal
@@ -747,9 +718,23 @@ function App() {
                   className="track"
                 >
                   <div style={{ width: pct + "%" }} />
+                  <i
+                    style={{
+                      width:
+                        (valid && !state.paid
+                          ? Math.min(100 - pct, (usd / project.goal) * 100)
+                          : 0) + "%",
+                    }}
+                  />
                 </div>
                 <div className="row small">
-                  <span>Simulated USDT</span>
+                  <span>
+                    {valid && !state.paid
+                      ? "With donation · " +
+                        fmt(Math.min(100, pct + (usd / project.goal) * 100)) +
+                        "%"
+                      : "Simulated USDT"}
+                  </span>
                   <b>{fmt(pct)}% funded</b>
                 </div>
                 <div className={"bonus " + (state.paid ? "done" : "")}>
@@ -759,7 +744,7 @@ function App() {
                     <small>
                       {state.paid
                         ? "Released once · Test credits"
-                        : "Unlocks at 100% · Test credits"}
+                        : "Test credits unlock at the goal"}
                     </small>
                   </div>
                   {state.paid ? <CheckCircle2 /> : <LockKeyhole />}
@@ -775,7 +760,7 @@ function App() {
                   </>
                 ) : (
                   <>
-                    <label htmlFor="amount">Your donation</label>
+                    <label htmlFor="amount">You give</label>
                     <div className="entry">
                       <input
                         id="amount"
@@ -812,7 +797,7 @@ function App() {
                       })}
                     </div>
                     <div className="row quote">
-                      <span>Project receives</span>
+                      <span>Maintainer gets</span>
                       <strong>
                         {valid ? fmt(usd) + " USDT" : "Enter up to 1.25 ZEC"}
                       </strong>
@@ -825,7 +810,7 @@ function App() {
                       Preview donation <ArrowRight />
                     </button>
                     <small className="center">
-                      <ShieldCheck /> Simulation only · No funds move
+                      <ShieldCheck /> No wallet needed. No funds move.
                     </small>
                   </>
                 )}

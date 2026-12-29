@@ -53,6 +53,10 @@ try {
   await see("Release plan");
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: ".local/site.jpg" });
+  assert((await p.locator(".etch").boundingBox()).width > 320);
+  await p.setViewportSize({ width: 375, height: 812 });
+  await p.screenshot({ path: ".local/small.jpg" });
+  await p.setViewportSize({ width: 1440, height: 900 });
   await shot(
     "ShieldGrant",
     "Open-source donors want privacy. Sponsors need evidence before they release a match.",
