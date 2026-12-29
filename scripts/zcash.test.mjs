@@ -126,3 +126,10 @@ test("invalid scan terms never contact the indexer",async()=>{
   await assert.rejects(scanDeposit({}, {...params,...patch}),/Review required/)
  }
 })
+
+test("malformed indexer metadata cannot masquerade as absence",async()=>{
+ for(const patch of [{time:"5000"},{hash:"0".repeat(32)}]){
+  const c=chain()
+  await assert.rejects(scanDeposit({...c,range:async(a,b)=>(await c.range(a,b)).map(x=>({...x,...patch}))},params),/Unstable/)
+ }
+})
