@@ -218,6 +218,29 @@ try {
     }
     await p.context().setOffline(false);
   }
+  await p.getByText("Check Noir Wallet availability").click();
+  await click("Detect Noir");
+  await see("Noir unavailable here");
+  if (process.env.REQUIRE_RPC) {
+    const endpoint = "https://1click.chaindefuser.com/v0/quote";
+    const response = p.waitForResponse(endpoint, { timeout: 30000 });
+    await click("Check NEAR estimate");
+    const res = await response;
+    const req = res.request().postDataJSON();
+    assert.equal(req.dry, true);
+    assert.equal(req.amount, "150000");
+    assert.equal(req.confidentiality, "public");
+    await see("1Click signature verified");
+    const data = await res.json();
+    data.quote.amountOut = "9999999999999999999";
+    await p.route(endpoint, (route) => route.fulfill({ json: data }));
+    await click("Check NEAR estimate");
+    await see("Unable to verify a fresh estimate", 20000);
+    await p.unroute(endpoint);
+    console.log(
+      "PASS live signed dry estimate and rejection of tampered response",
+    );
+  }
   await p.context().setOffline(true);
   for (const [label, result] of [
     ["Two confirmations", "Wait for another block"],
