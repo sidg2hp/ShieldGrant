@@ -12,10 +12,24 @@ An open-source maintainer can accept a stable asset without managing a Zcash wal
 
 1. Open the demo. Preview the full goal and run the donation. The browser deploys both Solidity contracts, funds escrow, signs a synthetic EIP-712 receipt and checks the recipient balance.
 2. Try the duplicate. The contract reverts. Save the receipt and check it again in the same dialog. Change its amount to test rejection.
-3. In Sponsor desk, submit a proposal and approve its terms. Choose two smaller payments to see the threshold in action. Proposals stay in local storage. Refreshing resets the EVM. The featured [ShieldGrant v1.1 release proposal](RECOVERY.md) belongs to this repository. All funding on this site is simulated.
+3. In Sponsor desk, submit a proposal and approve its terms. Choose two smaller payments to see the threshold in action. Proposals stay in local storage. Refreshing resets the EVM. The featured [ShieldGrant v1.1 toolkit](RECOVERY.md) belongs to this repository. All funding on this site is simulated.
 4. Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and click Verify on BSC. This makes read-only requests to public RPC providers. It checks the finalized testnet transaction, signer, campaign, consumed payment ID and token transfer.
 
 5. For a private review, expand Compare a transfer privately after verification. Disconnect from the network and enter the BSC mainnet transaction hash. The browser recomputes the payment ID for chain 56 and log indices 0 through 4095. A match links the supplied hash and log index to the signed receipt. Check the actual USDT transfer separately on BSC. Only use a trusted copy of the app.
+
+## Sponsor integration walkthrough
+
+| Check | What runs | Boundary |
+| --- | --- | --- |
+| Settlement proof → Check NEAR estimate | BSC mainnet block time and a signed NEAR Intents 1Click dry quote for 0.0015 native ZEC to USDT | Public route, fixed placeholders, no deposit. The browser contacts PublicNode and 1Click. The estimate never credits a campaign. |
+| Settlement proof → Detect Noir | NoirZcashWalletAdapter discovers the extension locally | No wallet connection. A funded wallet is unnecessary. |
+| Private checkout → Check shielded capacity | The [Noir adapter](https://www.npmjs.com/package/@rhea-finance/zcash-wallet-adapter) checks the primary account, sync status and shielded send-max estimate for the specific deposit | The fee is for send-max. Review the actual amount in Noir. The upgraded adapter was exercised with a synthetic provider. |
+| Settlement proof → Where did the deposit go? | The worker's [output scanner](lib/scan.mjs) processes synthetic blocks including duplicates and a reorg | Offline, no real hashes. The private worker separately checks the signed quote and BSC finality. |
+| Sponsor desk → Escrow statement | Simulated credit totals, tUSD reserves and payouts read from the local EVM | Session only. Hide sponsor details before screen sharing. CSV omits identifiers but exact amounts can be correlated. |
+
+Try a [four USDT simulation](https://sidg2hp.github.io/ShieldGrant/#demo=500000), then choose Finish to fund the remaining six. The QR shares a suggested demo amount only. Open Credit history to download individual signed receipts or a numeric statement. To exercise the live read-only checks, set REQUIRE_RPC=1 and run npm run site:test after npm run site.
+
+Design precedents include Zapp's QR payments in the [Zypherpunk results](https://forum.zcashcommunity.com/t/zypherpunk-hackathon-winners/53985), and Pendrake Watch's discreet mode and ZEC-OS's explorer in the [ZecHub winners](https://forum.zcashcommunity.com/t/zechub-hackathon-3-0-is-live/55831/17). ShieldGrant uses original implementations for grant accounting and recovery.
 
 **Pilot result.** A self-directed payment of 0.0015 native ZEC via Noir Wallet and NEAR Intents delivered 1.166632849743495003 USDT on BSC mainnet. A trusted verifier attested the payment and the [matching contract](https://testnet.bscscan.com/address/0x3bbd75728cb315ab3a33082541fd0eca13c40367) released 5 test credits on chain 97. The original missing source hash required human assistance. The upgraded worker recovered it automatically in a local replay. The public check proves the testnet match. The linked mainnet records remain private.
 
@@ -23,7 +37,7 @@ An open-source maintainer can accept a stable asset without managing a Zcash wal
 
 Use Node 24.13+ and npm. Run npm ci, npm run site, then npm run site:test. The browser test uses Edge by default or CHROME_PATH pointing to a Chromium executable. Set REQUIRE_RPC=1 to require a successful live proof check. Set PITCH=1 for local pitch captures. The published video includes synthetic narration. The optional editing script requires FFmpeg and six private voice takes under .local/voice. The app build uses the included MP4.
 
-Serve docs as static files, for example with python -m http.server 8080 --bind 127.0.0.1 --directory docs. The site uses EthereumJS, React and viem. It has no signing service, funded account or wallet connection. The demo signer is ephemeral and cannot authorize the deployed contract. The full wallet adapter, 1Click client, recovery worker and Anvil integration are in the separate application below.
+Serve docs as static files, for example with python -m http.server 8080 --bind 127.0.0.1 --directory docs. The site uses EthereumJS, React, viem and opt-in read-only sponsor checks. It has no signing service, funded account or wallet connection. The demo signer is ephemeral and cannot authorize the deployed contract. The full wallet adapter, 1Click client, recovery worker and Anvil integration are in the separate application below.
 
 Original project code follows the ISC license declared in package.json unless marked otherwise. The Solidity source carries its own MIT identifier. Third-party dependencies retain their licenses.
 

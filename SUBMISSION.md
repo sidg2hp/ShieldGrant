@@ -33,13 +33,15 @@ Our self-funded pilot turned 0.0015 ZEC into 1.166633 USDT on BSC mainnet. The s
 
 We built an automatic recovery worker and replayed the original order locally. It found the exact Zcash output in the signed quote window, waited for confirmations and checked the finalized USDT transfer. It withheld credit during a simulated outage. A restart after broadcast caused no second payout.
 
+The current checkout uses the Noir Zcash Wallet Adapter to check sync and shielded capacity before approval. The historical payment used Noir via its SDK. Our public demo verifies a fresh, signed 1Click estimate using placeholder addresses. This is the public NEAR route. We make no Confidential Intents claim.
+
 ## Technology
 
 Noir Wallet Zcash Wallet Adapter, NEAR Intents 1Click, Zcash lightwalletd, BNB Smart Chain, Solidity, OpenZeppelin, EIP-712, viem, EthereumJS, Anvil, React, Next.js and SQLite.
 
 ## Why BNB Chain and who benefits
 
-ZEC holders can support BSC projects without first sourcing BNB or stablecoins. Maintainers receive a stable asset on BSC. Sponsors can audit the payout condition and pre-fund a bonus. Our first use case is our own [open-source recovery toolkit](RECOVERY.md). The next step is a reusable test pack for other grant maintainers. The public campaign simulates funding.
+ZEC holders can support BSC projects without first sourcing BNB or stablecoins. Maintainers receive a stable asset on BSC. Sponsors can audit the payout condition and pre-fund a bonus. Our first use case is our own [open-source recovery toolkit](RECOVERY.md). Maintainers can run the recovery tests offline. Judges can trigger a duplicate deposit or a reorg in the browser and see the scanner withhold credit. The public campaign simulates funding.
 
 ## Reproduce in one minute
 
