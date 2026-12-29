@@ -1,3 +1,4 @@
+import { Recovery } from "./Recovery.jsx";
 import { Share } from "./Share.jsx";
 import { Books, Portfolio } from "./Books.jsx";
 import { remaining, initialAmount } from "./amount.mjs";
@@ -44,7 +45,7 @@ const first = {
   author: "sidg2hp",
   desc: "Give from shielded ZEC. Fund open source in USDT on BNB Smart Chain.",
   detail:
-    "Our pilot settled, but the swap provider omitted the Zcash transaction ID. Our worker recovered it in replay. The next release will add reusable outage fixtures and a recovery guide for other maintainers.",
+    "Our pilot settled, but the swap provider omitted the Zcash transaction ID. Our worker recovered it in replay. Try the scanner under Settlement proof or reuse our outage fixtures and recovery guide.",
   goal: 10,
   bonus: 5,
   status: "open",
@@ -282,6 +283,7 @@ function Proof() {
           {ok && <LocalCheck expected={status.paymentId} />}
         </article>
       </div>
+      <Recovery />
     </section>
   );
 }
