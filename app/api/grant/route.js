@@ -23,7 +23,10 @@ export async function POST(req) {
     return reply(
       {
         error:
-          e.message === "Unknown receipt"
+          e.message==="Amount" ? "Enter a positive ZEC amount with at most eight decimals."
+          :e.message==="Pilot limits" ? "The pilot requires 0.0015 ZEC and a quote covering the goal."
+          :e.message==="Expired" ? "Quote expired. Request a fresh preview."
+          :e.message === "Unknown receipt"
             ? "Receipt unavailable. A local demo resets when restarted."
             : e.message === "Closed"
               ? "This campaign is closed."
