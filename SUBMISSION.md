@@ -15,14 +15,46 @@
 
 Confirm registration and team details in HackQuest. Select the track and check any additional form fields. The public proof verifies the BSC testnet payout. Arrange a private walkthrough of the original settlement if needed. Linking the two mainnets publicly may identify a wallet. Keep raw orders, credentials and receipt URLs private.
 
-## Project description
+## Project name
 
-Open-source privacy maintainers need funding they can use without requiring every supporter to hold the same asset. ShieldGrant lets a donor pay from a shielded ZEC balance while the maintainer receives USDT on BNB Smart Chain. After a finalized transfer, a verifier signs a receipt. A sponsor-funded contract on BSC testnet counts that payment once and releases test credits when the campaign reaches its goal.
+ShieldGrant
 
-The demo features our own open-source recovery project with simulated funding. Our earlier self-directed pilot turned 0.0015 ZEC into 1.166632849743495003 USDT on BSC mainnet. Five test credits were released after assisted verification. We then replayed the same settlement locally with automatic Zcash lookup and verified a single payout despite a restart.
+## Tagline
 
-The swap deposit is transparent. The provider can observe the route, and timing and amounts may correlate. A signed receipt proves what the trusted verifier attests. It cannot prove donor independence or eliminate self-funding. The prototype gives maintainers a BNB settlement path and sponsors an auditable release condition.
+Give from shielded ZEC. Receive USDT on BNB Smart Chain. Verify the sponsor match.
+
+## Problem and solution
+
+Open-source supporters may want to keep their wallet history private. Maintainers need spendable funds, and sponsors need to know that each payment counts once. ShieldGrant lets supporters send native ZEC from a shielded Noir Wallet balance through NEAR Intents. The maintainer receives USDT directly on BNB Smart Chain without operating a Zcash wallet.
+
+## What we built and tested
+
+Our self-funded pilot turned 0.0015 ZEC into 1.166633 USDT on BSC mainnet. The swap succeeded, but the provider omitted the Zcash transaction ID. After assisted verification, a signed receipt triggered a one-time payout of five test credits on BSC testnet.
+
+We built an automatic recovery worker and replayed the original order locally. It found the exact Zcash output in the signed quote window, waited for confirmations and checked the finalized USDT transfer. It withheld credit during a simulated outage. A restart after broadcast caused no second payout.
+
+## Technology
+
+Noir Wallet Zcash Wallet Adapter, NEAR Intents 1Click, Zcash lightwalletd, BNB Smart Chain, Solidity, OpenZeppelin, EIP-712, viem, EthereumJS, Anvil, React, Next.js and SQLite.
+
+## Why BNB Chain and who benefits
+
+ZEC holders can support BSC projects without first sourcing BNB or stablecoins. Maintainers receive a stable asset on BSC. Sponsors can audit the payout condition and pre-fund a bonus. Our first use case is our own [open-source recovery toolkit](RECOVERY.md). The next step is a reusable test pack for other grant maintainers. The public campaign simulates funding.
+
+## Reproduce in one minute
+
+Preview a full donation, run it, then try the duplicate receipt. The browser runs the Solidity bytecode locally. Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and click Verify on BSC to check the signed receipt, consumed payment ID and [testnet payout](https://testnet.bscscan.com/tx/0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a). The linked mainnet records are available for private review.
+
+## Privacy and trust
+
+The funding address is shielded on-chain. The deposit and destination transfer remain public and can be correlated by amount and time. The provider sees routing information. The contract trusts a verifier and cannot establish donor independence or prove shielded origin.
 
 ## X draft
 
-We built ShieldGrant so open-source donors can give from shielded ZEC and maintainers can receive USDT on BNB Chain. We tested a real payment and a one-time sponsor bonus in test credits. Try the contracts without a wallet https://sidg2hp.github.io/ShieldGrant/ #BNBChain
+The USDT arrived. The ZEC hash didn’t.
+
+I built ShieldGrant so donors can give from shielded ZEC and maintainers receive USDT on BNB Chain.
+
+In replay, it recovered the hash and paid the test bonus once, even after a restart.
+
+https://sidg2hp.github.io/ShieldGrant/ #BNBChain

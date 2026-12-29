@@ -39,9 +39,9 @@ const first = {
   name: "ShieldGrant",
   version: "v1.1",
   author: "sidg2hp",
-  desc: "Help maintainers trace a Zcash donation when the swap provider leaves out its transaction ID.",
+  desc: "Give from shielded ZEC. Fund open source in USDT on BNB Smart Chain.",
   detail:
-    "We recovered our own missing payment ID in a replay. The next release will add reusable outage fixtures and a recovery guide for other maintainers.",
+    "Our pilot settled, but the swap provider omitted the Zcash transaction ID. Our worker recovered it in replay. The next release will add reusable outage fixtures and a recovery guide for other maintainers.",
   goal: 10,
   bonus: 5,
   status: "open",
@@ -619,7 +619,35 @@ function App() {
               <div className="story">
                 <div className="cover">
                   <Landscape />
+                  <div className="sky" aria-hidden="true">
+                    {Array.from({ length: 15 }, (_, i) => (
+                      <i
+                        key={i}
+                        style={{
+                          left: 7 + ((i * 37) % 88) + "%",
+                          top: 8 + ((i * 17) % 42) + "%",
+                          animationDelay: -i * 0.43 + "s",
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <a
+                    className="film"
+                    href="./pitch.mp4"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Play /> Watch pitch · 1:29
+                  </a>
+                  <div className="legend">
+                    ZEC <span>·····▸</span> NEAR <span>·····▸</span> BSC
+                  </div>
                 </div>
+                <button className="pilot" onClick={() => navigate("proof")}>
+                  <span>REAL PILOT</span>
+                  <b>0.0015 ZEC → 1.166633 USDT</b>
+                  <ArrowUpRight />
+                </button>
                 <div className="by">
                   <span className="tag">
                     <Code2 /> Open source
@@ -696,6 +724,10 @@ function App() {
                 </button>
               </div>
               <aside className="paper">
+                <div className="stub">
+                  <span>GRANT RECEIPT</span>
+                  <i aria-hidden="true" /> SG / 01
+                </div>
                 <div className="row">
                   <span className="badge">
                     <i />
