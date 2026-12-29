@@ -14,7 +14,15 @@ try {
     handle({ id, action: "start" }),
   ]);
   assert.equal(pair[0].proof, pair[1].proof);
-  const resumed = service();
+  const {DatabaseSync}=await import("node:sqlite")
+  const db=new DatabaseSync(".local/31337-"+env.address.toLowerCase()+".sqlite")
+  const saved=JSON.parse(db.prepare("SELECT data FROM jobs WHERE id=?").get(id).data)
+  assert.match(saved.relay,/^0x[0-9a-f]{64}$/)
+  db.prepare("UPDATE jobs SET data=? WHERE id=?").run(JSON.stringify({...saved,state:"Verified"}),id)
+  db.close()
+  const resumed = service()
+  await resumed.work()
+  assert.equal((await resumed.handle({id,action:"status"})).relay,saved.relay)
   assert.deepEqual(resumed.counts(),{Credited:1})
   const summary = await resumed.handle({ action: "summary" });
   assert.equal(summary.total, "16");
