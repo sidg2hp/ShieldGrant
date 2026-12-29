@@ -15,6 +15,7 @@ try {
   ]);
   assert.equal(pair[0].proof, pair[1].proof);
   const resumed = service();
+  assert.deepEqual(resumed.counts(),{Credited:1})
   const summary = await resumed.handle({ action: "summary" });
   assert.equal(summary.total, "16");
   assert(summary.paid);

@@ -6,11 +6,17 @@ if (process.env.SG_MODE !== "live")
 const worker = service(true, recoverOrigin);
 await worker.handle({ action: "summary" });
 console.log("Worker ready. Automatic Zcash deposit verification enabled.");
-for (;;) {
-  try {
-    await worker.work();
-  } catch {
-    console.warn("Worker cycle failed. Retrying in 20 seconds.");
-  }
-  await sleep(20000);
+let previous="",delay=20000
+for(;;){
+ try{
+  await worker.work()
+  const next=JSON.stringify(worker.counts())
+  if(next!==previous)console.log("Settlement queue",next)
+  previous=next
+  delay=20000
+ }catch{
+  delay=Math.min(300000,delay*2)
+  console.warn("Worker cycle failed. Retry in",delay/1000,"seconds.")
+ }
+ await sleep(delay)
 }
