@@ -284,7 +284,7 @@ function Proof() {
     </section>
   );
 }
-function Desk({ list, update, open, stats }) {
+function Desk({ list, update, open, stats, masked, mask }) {
   const [creating, toggle] = useState(false);
   function submit(e) {
     e.preventDefault();
@@ -317,127 +317,152 @@ function Desk({ list, update, open, stats }) {
           fund the bonus in a private browser EVM. All roles run on this device.
         </p>
       </div>
-      <Portfolio list={list} stats={stats} download={download} />
-      <div className="paper">
-        <div className="row">
-          <h2>Release proposals</h2>
-          <button className="primary fit" onClick={() => toggle(!creating)}>
-            {creating ? <X /> : <Plus />}
-            {creating ? "Cancel" : "New campaign"}
-          </button>
-        </div>
-        {creating && (
-          <form onSubmit={submit} className="form">
-            <label>
-              Project name
-              <input
-                name="name"
-                maxLength="40"
-                required
-                placeholder="Example Wallet"
-              />
-            </label>
-            <label>
-              Maintainer
-              <input
-                name="author"
-                required
-                maxLength="32"
-                placeholder="Project team"
-              />
-            </label>
-            <label className="wide">
-              What will ship?
-              <textarea
-                name="desc"
-                maxLength="210"
-                required
-                placeholder="Describe the release and who benefits."
-              />
-            </label>
-            <label>
-              Goal in simulated USDT
-              <input
-                name="goal"
-                type="number"
-                min="1"
-                max="1000"
-                defaultValue="10"
-                required
-              />
-            </label>
-            <label>
-              Bonus in tUSD
-              <input
-                name="bonus"
-                type="number"
-                min="1"
-                max="1000"
-                defaultValue="5"
-                required
-              />
-            </label>
-            <button className="primary wide">
-              Submit for review <ArrowRight />
-            </button>
-          </form>
-        )}
-        {list.map((x) => (
-          <div className="proposal" key={x.id}>
-            <div>
-              <small>
-                {x.author} ·{" "}
-                {x.status === "open"
-                  ? "Approved"
-                  : x.status === "pending"
-                    ? "Awaiting review"
-                    : "Declined"}
-              </small>
-              <h3>{x.name}</h3>
-              <p>{x.desc}</p>
-              <b>
-                {x.goal} USDT goal · {x.bonus} tUSD match
-              </b>
+      <button
+        className="link"
+        aria-pressed={masked}
+        onClick={() => mask(!masked)}
+      >
+        {masked ? "Show sponsor details" : "Hide sponsor details"}
+      </button>
+      {masked ? (
+        <section className="paper">
+          <h2>Discreet mode</h2>
+          <p>
+            Proposal details and balances are hidden on this desk. Opening a
+            campaign can reveal amounts.
+          </p>
+          {["pending", "open", "declined"].map((status, i) => (
+            <div key={status} className="posting">
+              {["Awaiting review", "Approved", "Declined"][i]}
+              <b>{list.filter((x) => x.status === status).length}</b>
             </div>
-            <div>
-              {x.status === "pending" ? (
-                <>
-                  <button className="primary fit" onClick={() => open(x)}>
-                    Approve & fund
-                  </button>
-                  <button
-                    className="link"
-                    onClick={() =>
-                      update(
-                        list.map((a) =>
-                          a.id === x.id ? { ...a, status: "declined" } : a,
-                        ),
-                      )
-                    }
-                  >
-                    Decline
-                  </button>
-                </>
-              ) : x.status === "open" ? (
-                <button className="secondary" onClick={() => open(x)}>
-                  View campaign <ArrowRight />
-                </button>
-              ) : (
-                <button
-                  className="link"
-                  onClick={() => update(list.filter((a) => a.id !== x.id))}
-                >
-                  Remove
-                </button>
-              )}
+          ))}
+        </section>
+      ) : (
+        <>
+          <Portfolio list={list} stats={stats} download={download} />
+          <div className="paper">
+            <div className="row">
+              <h2>Release proposals</h2>
+              <button className="primary fit" onClick={() => toggle(!creating)}>
+                {creating ? <X /> : <Plus />}
+                {creating ? "Cancel" : "New campaign"}
+              </button>
             </div>
+            {creating && (
+              <form onSubmit={submit} className="form">
+                <label>
+                  Project name
+                  <input
+                    name="name"
+                    maxLength="40"
+                    required
+                    placeholder="Example Wallet"
+                  />
+                </label>
+                <label>
+                  Maintainer
+                  <input
+                    name="author"
+                    required
+                    maxLength="32"
+                    placeholder="Project team"
+                  />
+                </label>
+                <label className="wide">
+                  What will ship?
+                  <textarea
+                    name="desc"
+                    maxLength="210"
+                    required
+                    placeholder="Describe the release and who benefits."
+                  />
+                </label>
+                <label>
+                  Goal in simulated USDT
+                  <input
+                    name="goal"
+                    type="number"
+                    min="1"
+                    max="1000"
+                    defaultValue="10"
+                    required
+                  />
+                </label>
+                <label>
+                  Bonus in tUSD
+                  <input
+                    name="bonus"
+                    type="number"
+                    min="1"
+                    max="1000"
+                    defaultValue="5"
+                    required
+                  />
+                </label>
+                <button className="primary wide">
+                  Submit for review <ArrowRight />
+                </button>
+              </form>
+            )}
+            {list.map((x) => (
+              <div className="proposal" key={x.id}>
+                <div>
+                  <small>
+                    {x.author} ·{" "}
+                    {x.status === "open"
+                      ? "Approved"
+                      : x.status === "pending"
+                        ? "Awaiting review"
+                        : "Declined"}
+                  </small>
+                  <h3>{x.name}</h3>
+                  <p>{x.desc}</p>
+                  <b>
+                    {x.goal} USDT goal · {x.bonus} tUSD match
+                  </b>
+                </div>
+                <div>
+                  {x.status === "pending" ? (
+                    <>
+                      <button className="primary fit" onClick={() => open(x)}>
+                        Approve & fund
+                      </button>
+                      <button
+                        className="link"
+                        onClick={() =>
+                          update(
+                            list.map((a) =>
+                              a.id === x.id ? { ...a, status: "declined" } : a,
+                            ),
+                          )
+                        }
+                      >
+                        Decline
+                      </button>
+                    </>
+                  ) : x.status === "open" ? (
+                    <button className="secondary" onClick={() => open(x)}>
+                      View campaign <ArrowRight />
+                    </button>
+                  ) : (
+                    <button
+                      className="link"
+                      onClick={() => update(list.filter((a) => a.id !== x.id))}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+            <p className="small">
+              Proposals stay in this browser. Refreshing rebuilds the sandbox
+              with fresh test balances. Never enter secrets.
+            </p>
           </div>
-        ))}
-        <p className="small">
-          Proposals stay in this browser. Refreshing rebuilds the sandbox with
-          fresh test balances. Never enter secrets.
-        </p>
-      </div>
+        </>
+      )}
     </>
   );
 }
@@ -446,6 +471,7 @@ const currentPage = () =>
     ? location.hash.slice(1)
     : "campaign";
 function App() {
+  const [masked, mask] = useState(false);
   const [list, setList] = useState(saved),
     [page, go] = useState(currentPage),
     [project, select] = useState(first),
@@ -616,7 +642,14 @@ function App() {
       <main>
         {error && !dialog.current?.open && <p role="alert">{error}</p>}
         {page === "desk" ? (
-          <Desk stats={stats} list={list} update={update} open={open} />
+          <Desk
+            masked={masked}
+            mask={mask}
+            stats={stats}
+            list={list}
+            update={update}
+            open={open}
+          />
         ) : page === "proof" ? (
           <Proof />
         ) : (
