@@ -9,3 +9,9 @@ test("body limit counts bytes across chunks",async()=>{
  await assert.rejects(readRequest(stream('"',Buffer.from([255]),'"')))
  await assert.rejects(readRequest(stream("null{")))
 })
+
+test("clients cannot inject evidence or override terms",async()=>{
+ const id="a".repeat(48)
+ for(const body of [null,[],{action:"quote",zec:1},{action:"quote",zec:"1",recipient:id},{action:"status",id:[id]},{action:"start",id,message:{}},{action:"work"}])await assert.rejects(readRequest(stream(JSON.stringify(body))))
+ for(const action of ["check","start","replay","status"])assert.equal((await readRequest(stream(JSON.stringify({action,id})))).id,id)
+})

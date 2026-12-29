@@ -16,10 +16,8 @@ export async function POST(req) {
   )
     return reply({}, 403);
   try {
-    backend ??= service();
     const input = await readRequest(req);
-    if (typeof input.id !== "undefined" && !/^[0-9a-f]{48}$/.test(input.id))
-      return reply({}, 400);
+    backend ??= service();
     return reply(await backend.handle(input));
   } catch (e) {
     return reply(
