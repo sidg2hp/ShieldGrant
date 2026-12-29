@@ -1,3 +1,4 @@
+import { statement } from "./accounts.mjs";
 export function Books({ state, download }) {
   return (
     <details className="books">
@@ -24,6 +25,15 @@ export function Books({ state, download }) {
           </button>
         </div>
       ))}
+      <button
+        className="link"
+        onClick={() => download(statement(state), "demo-statement.csv")}
+      >
+        Export CSV
+      </button>
+      <p className="small">
+        Amounts only. Share sparingly as exact amounts may identify a payment.
+      </p>
     </details>
   );
 }

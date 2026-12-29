@@ -73,16 +73,19 @@ function saved() {
   }
 }
 function download(data, name = "shieldgrant-receipt.json") {
-  const blob = new Blob(
-    [
-      JSON.stringify(
-        data,
-        (_, v) => (typeof v === "bigint" ? String(v) : v),
-        2,
-      ),
-    ],
-    { type: "application/json" },
-  );
+  const blob =
+    typeof data === "string"
+      ? new Blob([data], { type: "text/csv" })
+      : new Blob(
+          [
+            JSON.stringify(
+              data,
+              (_, v) => (typeof v === "bigint" ? String(v) : v),
+              2,
+            ),
+          ],
+          { type: "application/json" },
+        );
   const url = URL.createObjectURL(blob),
     a = document.createElement("a");
   a.href = url;

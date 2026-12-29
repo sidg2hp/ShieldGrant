@@ -30,3 +30,16 @@ test("one zatoshi left stays selectable in decimal notation", () => {
   assert.equal(remaining(10, { entries: [{ zats: 1249999 }] }), "0.00000001");
   assert.equal(remaining(10, undefined, 40), "0.005");
 });
+
+import { statement } from "../showcase/accounts.mjs";
+test("statement contains amounts only and releases the bonus once", async () => {
+  const m = await engine(project);
+  await m.give(500000);
+  assert.equal(
+    statement(await m.give(750000))
+      .split("\r\n")
+      .slice(1)
+      .join("|"),
+    "1,500000,4,4,0|2,750000,6,10,5|",
+  );
+});
