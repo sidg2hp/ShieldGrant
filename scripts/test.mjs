@@ -48,6 +48,11 @@ try {
   await assert.rejects(submit({ ...b, sourceChain: 97n }), /wrong terms/);
   await assert.rejects(submit({ ...b, beneficiary: payout }), /wrong terms/);
   await assert.rejects(submit({ ...b, settledAt: now - 100n }), /time/);
+  for(const patch of [{amount:0n},{campaign:keccak256(stringToHex("other"))},{token:credit},{paymentId:"0x"+"00".repeat(32)}]){
+    await assert.rejects(submit({...b,...patch}),/wrong terms/)
+  }
+  assert.equal(await c.read(address,"total"),parseEther("5"))
+  assert.equal(await c.read(address,"used",[b.paymentId]),false)
   await submit(b);
   assert.equal(await balance(), parseEther("5"));
   await submit(message("c"));
