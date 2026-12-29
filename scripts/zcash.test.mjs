@@ -114,3 +114,9 @@ test("retry on index outage, truncated response, discontinuity or changed block"
     /reorg/,
   );
 });
+
+import {script} from "../lib/transparent.mjs";
+test("only checksummed mainnet t1 and t3 refund destinations qualify",()=>{
+ for(const prefix of ["1cb8","1cbd"]) assert(script(addr(prefix)).length>0)
+ for(const value of [addr("1d25"),null,[],params.address+" ", "t1"+"a".repeat(33)])assert.throws(()=>script(value),/Review required/)
+})
