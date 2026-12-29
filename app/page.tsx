@@ -20,7 +20,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import Landscape from "./Landscape";
-import { getNoirWallet, detectProvider } from "@noir-wallet/sdk";
+import { NoirZcashWalletAdapter } from "@rhea-finance/zcash-wallet-adapter/noir-wallet";
 type Summary = {
   live: boolean;
   pilot: boolean;
@@ -75,9 +75,7 @@ export default function Home() {
     [replayed, replay] = useState(false),
     [sent, mark] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
-    wallet = useRef<
-      NonNullable<ReturnType<typeof getNoirWallet>>["zcash"] | null
-    >(null);
+    wallet = useRef<NoirZcashWalletAdapter | null>(null);
   const refresh = async () => set(await api<Summary>("summary"));
   const message = (e: unknown) =>
     error(e instanceof Error ? e.message : "Check your connection and retry.");
@@ -119,13 +117,18 @@ export default function Home() {
     if (!s) return;
     let refund = "";
     if (s.live) {
-      if (!getNoirWallet() && location.hostname === "127.0.0.1") {
+      const w =
+        wallet.current ??
+        new NoirZcashWalletAdapter({
+          network: "mainnet",
+          detectionTimeout: 4000,
+        });
+      const installed = await w.detect();
+      if (!installed && location.hostname === "127.0.0.1") {
         location.replace("http://localhost:" + location.port + "/");
         return;
       }
-      if (!getNoirWallet()) await detectProvider(4000).catch(() => null);
-      const w = getNoirWallet()?.zcash;
-      if (!w)
+      if (!installed)
         throw Error(
           "Noir is unavailable on this page. Allow Noir Wallet to access localhost in your browser's extension settings, then refresh.",
         );
@@ -163,7 +166,7 @@ export default function Home() {
       history.replaceState(null, "", "#" + j.id);
       job({ ...j, state: "Pending" });
       try {
-        await w.sendTransaction({
+        await w.signAndSendTransaction({
           to: j.deposit,
           amount: j.zec,
           fundingSource: "shielded",
@@ -486,7 +489,8 @@ export default function Home() {
                       {j.state === "Refunded"
                         ? "Swap refunded. Check your refund address. No match credit was issued."
                         : j.state === "Review"
-                          ? (j.reason || "Manual review required") + ". Keep this receipt and do not resend."
+                          ? (j.reason || "Manual review required") +
+                            ". Keep this receipt and do not resend."
                           : j.state === "Verified"
                             ? "Payment confirmed. Waiting for the testnet receipt."
                             : "Waiting for confirmation. Save this private link and avoid sending twice."}
