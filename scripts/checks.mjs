@@ -36,7 +36,7 @@ const original = {
 const swapDetails = {
   amountIn: "100",
   amountOut: "89",
-  originChainTxHashes: [{ hash: "example" }],
+  originChainTxHashes: [{ hash: "ab".repeat(32) }],
   destinationChainTxHashes: [{ hash }],
 };
 const success = { quoteResponse: original, status: "SUCCESS", swapDetails };
@@ -51,6 +51,9 @@ test("Only final, complete swaps can proceed", () => {
     assert.equal(settlement({ status }, original), expected);
   for (const changes of [
     { amountIn: "10" },
+    { originChainTxHashes: [{hash:"bad"}] },
+    { originChainTxHashes: [...swapDetails.originChainTxHashes,...swapDetails.originChainTxHashes] },
+    { destinationChainTxHashes: [null] },
     { amountOut: "70" },
     { refundedAmount: "1" },
     { originChainTxHashes: [] },
