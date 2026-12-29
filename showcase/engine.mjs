@@ -84,6 +84,8 @@ export async function engine(project) {
   await write(match, grant.abi, "fund", []);
   if ((await read(token, credit.abi, "balanceOf", [match])) !== bonus)
     throw Error("Escrow funding failed");
+  const entries = [];
+  let credited = 0n;
   let last,
     seq = 0;
   async function state() {
@@ -91,7 +93,12 @@ export async function engine(project) {
     const paid = await read(match, grant.abi, "paid");
     const balance = await read(token, credit.abi, "balanceOf", [receiver]);
     if (balance !== (paid ? bonus : 0n)) throw Error("Incorrect match balance");
+    const escrow = await read(token, credit.abi, "balanceOf", [match]);
+    if (escrow + balance !== bonus || credited !== total)
+      throw Error("Ledger mismatch");
     return {
+      entries: entries.slice(),
+      escrow: formatEther(escrow),
       total: Number(formatEther(total)),
       paid,
       payout: formatEther(balance),
@@ -117,11 +124,23 @@ export async function engine(project) {
     const signature = await verifier.signTypedData(data);
     await write(match, grant.abi, "submit", [msg, signature]);
     last = [msg, signature];
+    credited += msg.amount;
+    const receipt = { data, signature, signer: verifier.address };
+    entries.push(
+      Object.freeze({
+        id,
+        zats,
+        amount: formatEther(msg.amount),
+        running: formatEther(credited),
+        recorded: new Date().toISOString(),
+        receipt,
+      }),
+    );
     return {
       ...(await state()),
       id,
       amount: formatEther(msg.amount),
-      receipt: { data, signature, signer: verifier.address },
+      receipt,
     };
   }
   async function replay() {
