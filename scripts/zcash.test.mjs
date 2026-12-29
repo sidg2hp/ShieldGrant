@@ -133,3 +133,10 @@ test("malformed indexer metadata cannot masquerade as absence",async()=>{
   await assert.rejects(scanDeposit({...c,range:async(a,b)=>(await c.range(a,b)).map(x=>({...x,...patch}))},params),/Unstable/)
  }
 })
+
+test("both quote endpoints are inclusive",async()=>{
+ for(const height of [100,136]){
+  const found=await scanDeposit(chain(160,[output()],height),params)
+  assert.equal(found.height,height)
+ }
+})
