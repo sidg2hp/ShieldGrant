@@ -123,3 +123,11 @@ test("one order can resume after outage and confirmation delay",async()=>{
  assert.equal(payment.confirmations,3)
  assert.deepEqual(await scanDeposit(next(),params),payment)
 })
+
+test("historical lookup finds the same deposit without scanning to tip",async()=>{
+ const c=chain(100000)
+ let fetched=0
+ const proof=await scanDeposit({...c,range:async(a,b)=>{fetched+=b-a+1;return c.range(a,b)}},params)
+ assert.equal(proof.height,101)
+ assert(fetched<240)
+})
