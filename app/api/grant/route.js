@@ -1,3 +1,4 @@
+import {readRequest} from "../../../lib/request.mjs";
 import { service } from "../../../lib/service.mjs";
 export const runtime = "nodejs";
 let backend;
@@ -8,7 +9,7 @@ export async function POST(req) {
       headers: { "Cache-Control": "private, no-store" },
     });
   if (
-    !req.headers.get("content-type")?.startsWith("application/json") ||
+    req.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json" ||
     Number(req.headers.get("content-length")) > 2048 ||
     req.headers.get("origin") !==
       new URL(req.url).protocol + "//" + req.headers.get("host")
@@ -16,7 +17,7 @@ export async function POST(req) {
     return reply({}, 403);
   try {
     backend ??= service();
-    const input = await req.json();
+    const input = await readRequest(req);
     if (typeof input.id !== "undefined" && !/^[0-9a-f]{48}$/.test(input.id))
       return reply({}, 400);
     return reply(await backend.handle(input));
