@@ -89,6 +89,9 @@ test("Transfer must be unique, finalized separately and match the exact USDT amo
   for (const other of [
     { status: "reverted" },
     { logs: [] },
+    { logs: [{...log,removed:true}] },
+    { logs: [{...log,transactionHash:"0x"+"00".repeat(32)}] },
+    { logs: [{...log,logIndex:-1}] },
     { logs: [log, log] },
     { logs: [{ ...log, address: zeroAddress }] },
   ])
