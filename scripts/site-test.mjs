@@ -70,7 +70,7 @@ try {
     await card.setContent(
       '<!doctype html><link rel="stylesheet" href="' +
         css +
-        '"><style>body{padding:60px 68px}.brand{justify-content:start;font-size:38px}.brand img{width:48px}h1{font-size:73px;margin:50px 0 28px}.etch{position:absolute;right:0;top:196px;width:442px;height:230px}p{font-size:28px}footer{width:100%;font-size:22px;color:var(--mint);margin-top:60px}</style><div class="brand"><img src="' +
+        '"><style>body{padding:60px 68px}.brand{justify-content:start;font-size:38px}.brand img{width:48px}h1{font-size:67px;margin:50px 0 28px}.etch{position:absolute;right:0;top:196px;width:510px;height:220px}p{font-size:28px}footer{width:100%;font-size:22px;color:var(--mint);margin-top:60px}</style><div class="brand"><img src="' +
         icon +
         '">ShieldGrant</div><h1>Give in ZEC.<br>Fund open source.</h1>' +
         art +
@@ -154,7 +154,8 @@ try {
     "Below the goal",
     "An EIP-712 signature binds the amount, campaign and payment ID. The five test credits stay in escrow.",
   );
-  await click("Close");
+  await click("Fill the remaining 6 USDT");
+  assert.equal(await p.locator("#amount").inputValue(), "0.0075");
   await click("Finish");
   await shot(
     "Close the gap",
@@ -212,6 +213,7 @@ try {
   assert.equal(await p.getByText("5 tUSD paid").count(), 0);
   await click("Show sponsor details");
   await click("Settlement proof");
+  assert.equal(await p.locator(".intro .etch text").textContent(), "PILOT");
   await shot(
     "The real pilot",
     "We sent 0.0015 shielded ZEC through Noir Wallet and NEAR Intents. Our wallet received 1.166633 USDT on BSC.",
@@ -246,6 +248,10 @@ try {
     fs.writeFileSync(".local/slides.json", JSON.stringify(slides));
   if (process.env.REQUIRE_RPC) {
     await see("Verified at block");
+    assert.equal(
+      await p.locator(".intro .etch text").textContent(),
+      "VERIFIED",
+    );
     await p.getByText("Compare a transfer privately").click();
     const field = p.locator("input[name=tx]");
     await p.context().setOffline(true);

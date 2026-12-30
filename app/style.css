@@ -17,7 +17,7 @@
 .more,
 .author,
 .note {
-  color: var(--mint);
+  color: var(--accent);
 }
 .nav {
   gap: 28px;
@@ -44,7 +44,7 @@
 }
 .bonus {
   margin: 24px 0;
-  color: var(--mint);
+  color: var(--accent);
   gap: 16px;
 }
 .bonus small,
@@ -68,7 +68,7 @@ hr {
   font-size: 15px;
 }
 .layout code {
-  background: #192f50;
+  background: #eeeadc;
   padding: 12px;
 }
 .layout aside h2 {
@@ -76,7 +76,7 @@ hr {
 }
 .layout aside a {
   justify-content: start;
-  color: var(--mint);
+  color: var(--accent);
 }
 @media (max-width: 880px) {
   .layout aside {

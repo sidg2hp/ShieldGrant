@@ -35,7 +35,7 @@ import {
   Globe,
   ClipboardCheck,
 } from "lucide-react";
-import Weave from "./Route";
+import Post from "./Route";
 import { hash, contract, explorer, verify } from "./proof.mjs";
 import "./style.css";
 const repo = "https://github.com/sidg2hp/ShieldGrant";
@@ -169,15 +169,14 @@ function Proof() {
   return (
     <section className="proof">
       <div className="intro">
-        <Weave funded={100} variant="proof" />
+        <Post funded={ok ? 100 : 0} variant="proof" />
         <div className="tag">
           <ShieldCheck /> Self-funded pilot
         </div>
-        <h1>Follow the match</h1>
+        <h1>Pilot receipt</h1>
         <p>
-          Before the v1.1 proposal, we tested a payment between our own wallets.
-          The sponsor released test credits on BNB Smart Chain testnet.
-          Independently check the signed receipt and payout below.
+          We sent ZEC between our own wallets and received USDT on BNB Smart
+          Chain. Check the separate sponsor payout on testnet below.
         </p>
       </div>
       <div className="pair">
@@ -314,7 +313,7 @@ function Desk({ list, update, open, stats, masked, mask }) {
   return (
     <>
       <div className="intro">
-        <Weave preview={masked ? 0 : 100} variant="desk" />
+        <Post preview={masked ? 0 : 100} variant="desk" />
         <div className="tag">
           <Boxes /> Local workspace
         </div>
@@ -667,12 +666,15 @@ function App() {
           <>
             <div className="pair spread">
               <div className="story">
+                <div className="edition">
+                  {project.author} &nbsp; / &nbsp;{" "}
+                  {project.version || "Open source"} &nbsp; / &nbsp; Release
+                  fund
+                </div>
                 <h1>
                   {project.id === first.id ? (
                     <>
-                      Fund the Zcash
-                      <br />
-                      recovery toolkit
+                      Zcash recovery <em>toolkit</em>
                     </>
                   ) : (
                     project.name
@@ -680,10 +682,10 @@ function App() {
                 </h1>
                 <p className="lead">
                   {project.id === first.id
-                    ? "Help open-source maintainers verify donations when a swap provider leaves out the transaction ID."
+                    ? "Our test payment arrived, but the swap provider left out the Zcash transaction ID. Help us release the tools to find it without asking anyone to pay twice."
                     : project.desc}
                 </p>
-                <Weave funded={pct} preview={portion} />
+                <Post funded={pct} preview={portion} />
                 <div className="legend" aria-live="polite">
                   <strong>
                     {state.paid
@@ -697,10 +699,18 @@ function App() {
                   </span>
                   <span>{project.goal} USDT goal</span>
                 </div>
+                <div className="itinerary">
+                  <span>Shielded ZEC</span>
+                  <ArrowRight />
+                  <span>NEAR Intents</span>
+                  <ArrowRight />
+                  <span>USDT on BNB Chain</span>
+                </div>
               </div>
               <aside className="paper">
                 <div className="row">
-                  <h2>{state.paid ? "Match released" : "Try a donation"}</h2>
+                  <h2>{state.paid ? "Match released" : "Donation slip"}</h2>
+                  <span className="stamp">{state.paid ? "Paid" : "Demo"}</span>
                 </div>
                 {state.paid ? (
                   <>
@@ -711,7 +721,7 @@ function App() {
                   </>
                 ) : (
                   <>
-                    <label htmlFor="amount">You give from shielded Zcash</label>
+                    <label htmlFor="amount">You send from shielded Zcash</label>
                     <div className="entry">
                       <input
                         id="amount"
@@ -741,13 +751,13 @@ function App() {
                       })}
                     </div>
                     <div className="row quote">
-                      <span>Maintainer receives</span>
+                      <span>Maintainer gets on BSC</span>
                       <strong>
                         {valid ? fmt(usd) + " USDT" : "Enter up to 1.25 ZEC"}
                       </strong>
                     </div>
                     <div className="row quote">
-                      <span>Left to reach the goal</span>
+                      <span>Still needed after this gift</span>
                       <strong>
                         {fmt(
                           Math.max(
@@ -759,7 +769,7 @@ function App() {
                       </strong>
                     </div>
                     <div className="row quote">
-                      <span>Sponsor bonus at goal</span>
+                      <span>Sponsor adds at goal</span>
                       <strong>{project.bonus} test credits</strong>
                     </div>
                     <button
@@ -813,7 +823,7 @@ function App() {
                 received on BNB Smart Chain
               </span>
               <b>
-                View receipt <ArrowUpRight />
+                Verify receipt <ArrowUpRight />
               </b>
             </button>
             <section className="pair notes">
@@ -974,8 +984,21 @@ function App() {
                   {tx.amount} simulated USDT credited.{" "}
                   {tx.paid
                     ? tx.payout + " tUSD paid once."
-                    : "Sponsor bonus remains locked."}
+                    : "The bonus stays in escrow until the goal is met."}
                 </p>
+                {!tx.paid && (
+                  <button
+                    className="secondary"
+                    onClick={() => {
+                      change(remaining(project.goal, state));
+                      dialog.current.close();
+                      document.getElementById("amount")?.focus();
+                    }}
+                  >
+                    Fill the remaining {fmt(project.goal - state.total)} USDT{" "}
+                    <ArrowRight />
+                  </button>
+                )}
                 <div className="success">
                   {[
                     "Receipt signature verified",

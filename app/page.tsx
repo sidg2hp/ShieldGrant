@@ -19,7 +19,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { capacity } from "../lib/capacity.mjs";
-import Weave from "../showcase/Route";
+import Post from "../showcase/Route";
 import { NoirZcashWalletAdapter } from "@rhea-finance/zcash-wallet-adapter/noir-wallet";
 type Summary = {
   mode: "public" | "basic" | "advanced";
@@ -241,15 +241,13 @@ export default function Home() {
           <article>
             <div className="details">
               <h1>
-                Fund the Zcash
-                <br />
-                recovery toolkit
+                Zcash recovery <em>toolkit</em>
               </h1>
               <p className="lead">
                 Help maintainers verify donations when a swap provider leaves
                 out the transaction ID.
               </p>
-              <Weave funded={progress} preview={projected} />
+              <Post funded={progress} preview={projected} />
               <p className="author">
                 ShieldGrant v1.1 by sidg2hp · {Math.floor(progress)}% funded{" "}
                 {projected > 0 && (
