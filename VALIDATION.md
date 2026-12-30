@@ -1,4 +1,14 @@
-# ShieldGrant verification · 28 December 2026
+# ShieldGrant evidence guide
+
+## Independent checks · 30 December 2026
+
+The [public payment record](https://testnet.bscscan.com/tx/0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a) is on BSC testnet, block 151124120. The public app compares its typed receipt with a saved digest and signer, checks the exact credited amount and checks transaction and block membership of the credit, match and test token transfer logs. [Saved signature](showcase/pilot-call.json) verification alone cannot establish inclusion. The earlier pilot campaign ID remains unchanged so its receipt still verifies. The v1.1 fundraising example is separate.
+
+For a private review on the pilot host, compile the artifacts then run `node scripts/review-private.mjs` with the private database directory as its optional argument. Do not upload the database. This read-only check was run against the original order. It validated the recorded quote, independently located the 150,000 zatoshi deposit by scanning compact blocks, checked the finalized BSC USDT log and matched its payment ID and exact amount to the testnet receipt. It queries 1Click by deposit address, the Zcash indexer by block height and public BSC endpoints. It prints only stage results. Provider availability and historical data retention can affect future checks.
+
+The source shielding is based on wallet evidence. A transparent deposit alone cannot prove a shielded source or independent donor. The verifier, indexer and RPCs remain trust assumptions.
+
+## Earlier verification · 28 December 2026
 
 ## Evidence captured
 

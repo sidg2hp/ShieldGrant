@@ -36,7 +36,7 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import Post from "./Route";
-import { hash, contract, explorer, verify } from "./proof.mjs";
+import { hash, contract, explorer, verify, checkArchive } from "./proof.mjs";
 import "./style.css";
 const repo = "https://github.com/sidg2hp/ShieldGrant";
 const first = {
@@ -153,6 +153,19 @@ function LocalCheck({ expected }) {
   );
 }
 function Proof() {
+  const [archive, setArchive] = useState("");
+  async function offline() {
+    try {
+      const block = await checkArchive();
+      setArchive(
+        "Signature matches the saved signer for the digest from block " +
+          block +
+          ". This offline check alone cannot confirm payout or mainnet settlement.",
+      );
+    } catch {
+      setArchive("Archived signature mismatch. Do not rely on this copy.");
+    }
+  }
   const [status, set] = useState(null),
     [error, fail] = useState("");
   async function check() {
@@ -281,11 +294,15 @@ function Proof() {
             This check verifies the testnet receipt and token transfer. It
             cannot establish who donated or prove shielded funding.
           </p>
+          <button className="link" onClick={offline}>
+            Check saved signature offline
+          </button>
+          <small role="status">{archive}</small>
           {ok && <LocalCheck expected={status.paymentId} />}
         </article>
       </div>
-      <Partners />
       <Recovery />
+      <Partners />
     </section>
   );
 }

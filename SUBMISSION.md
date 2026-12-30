@@ -69,7 +69,7 @@ ZEC holders can support BSC projects without first sourcing BNB or stablecoins. 
 
 ## Reproduce in one minute
 
-Preview a full donation, run it, then try the duplicate receipt. The browser runs the Solidity bytecode locally. Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and click Verify on BSC to check the signed receipt, consumed payment ID and [testnet payout](https://testnet.bscscan.com/tx/0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a). The linked mainnet records are available for private review.
+Choose Full goal, preview the donation, run it, then try the duplicate receipt. The browser runs the Solidity bytecode locally. Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and click Verify on BSC to check the signed receipt, consumed payment ID and [testnet payout](https://testnet.bscscan.com/tx/0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a). The linked mainnet records are available for private review.
 
 ## Privacy and trust
 
@@ -77,9 +77,10 @@ The funding address is shielded on-chain. The deposit and destination transfer r
 
 ## X draft
 
-The USDT arrived. The ZEC hash didn’t.
+I sent myself 0.0015 ZEC to test ShieldGrant. The USDT landed on @BNBCHAIN, but the swap response left out the Zcash tx ID.
 
-I built ShieldGrant to fund open source from shielded ZEC with USDT payouts on BNB Chain. In replay, we recovered our pilot’s missing hash and paid the test bonus once.
+So I built a way to find it without asking a donor to pay twice.
 
-Try the duplicate receipt ↓
-https://sidg2hp.github.io/ShieldGrant/ #BNBChain
+@ShieldedLabs @noir_wallet @near_intents
+#BNBPrivacyHackathon
+https://sidg2hp.github.io/ShieldGrant/

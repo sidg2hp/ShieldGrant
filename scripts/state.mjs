@@ -9,6 +9,9 @@ try {
   await assert.rejects(handle({ action: "quote", zec: "0.000000001" }));
   const expiring=service()
   const quote=await expiring.handle({action:"quote",zec:"0.001"})
+  await expiring.work()
+  assert.equal((await expiring.handle({id:quote.id,action:"status"})).state,"Quoted")
+  assert.equal((await expiring.handle({action:"summary"})).total,"0")
   const old=Date.now
   try{
     Date.now=()=>quote.expiry+86400001

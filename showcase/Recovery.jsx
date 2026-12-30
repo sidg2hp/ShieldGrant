@@ -1,19 +1,25 @@
 import { useState } from "react";
-import { rehearse, scenarios } from "./rehearse.mjs";
+import { runRecovery, scenarios } from "./rehearse.mjs";
 export function Recovery() {
   const [current, set] = useState(-1),
     [result, show] = useState("");
+  const [busy, wait] = useState(false);
   async function run(i) {
+    wait(true);
+    show("Checking the synthetic payment…");
     set(i);
     try {
-      const match = await rehearse(i);
+      const result = await runRecovery(i);
+      const match = result?.origin;
       show(
         match
           ? "Recovered at block " +
               match.height +
               " with " +
               match.confirmations +
-              " confirmations. Next check the BSC transfer."
+              " confirmations. The USDT log matched. The local contract paid " +
+              result.payout +
+              " tUSD once and rejected the duplicate receipt."
           : "Wait for another block. No receipt issued.",
       );
     } catch (e) {
@@ -24,6 +30,8 @@ export function Recovery() {
             ? "Retry the scan. The deposit block changed."
             : "Scan unavailable.",
       );
+    } finally {
+      wait(false);
     }
   }
   return (
@@ -33,12 +41,15 @@ export function Recovery() {
       <p>
         The provider left out the Zcash transaction ID. Run the worker’s scanner
         against a 150,000 zatoshi example. It checks a transparent output, not
-        the donor’s identity.
+        the donor’s identity. With three confirmations, the demo checks a
+        synthetic BSC transfer, signs a receipt and tries to collect the same
+        bonus twice. All steps run locally.
       </p>
       <div className="posting">
         {scenarios.map((label, i) => (
           <button
             key={label}
+            disabled={busy}
             className="secondary"
             aria-pressed={i === current}
             onClick={() => run(i)}

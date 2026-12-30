@@ -8,6 +8,18 @@ An open-source maintainer can accept a stable asset without managing a Zcash wal
 
 ![ShieldGrant campaign demo](docs/campaign.jpg)
 
+## Check the hardest case first
+
+Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof). Under **Where did the deposit go?**, compare **Two confirmations** with **Third confirmation**. The second path checks a synthetic USDT transfer, signs a receipt, runs the Solidity payout locally and resubmits the receipt. One payout survives. Try **Duplicate output** and **Changed block** to see why an uncertain deposit gets no automatic credit.
+
+| Evidence | What it establishes |
+| --- | --- |
+| **Verify on BSC** | A finalized testnet transaction, the exact signed amount, used payment ID and one 5 tUSD transfer. The signer attests to the mainnet payment. |
+| **Check saved signature offline** | After the page loads, checks the saved digest against the recorded signer. No independent confirmation of chain state. |
+| **Private pilot review** | The presenter can independently rescan Zcash blocks and check the finalized USDT transfer against the public payment ID. Mainnet identifiers are deliberately excluded from the demo. |
+
+For a fresh checkout, use Node 24.13+ and run `npm ci` then `npm run judge`. This runs the recovery, receipt and campaign checks without a wallet, private database, Anvil, browser or API key. Set `REQUIRE_RPC=1` to also query BSC testnet. No transactions are submitted. See [verification notes](VALIDATION.md).
+
 ## Judge walkthrough
 
 1. Open the demo. Choose **Full goal** and preview the donation, then run it. For a two-step demo, start with the default 0.005 ZEC and choose **Finish** after the first credit. The browser deploys both Solidity contracts, funds escrow, signs a synthetic EIP-712 receipt and checks the recipient balance.

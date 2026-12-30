@@ -117,17 +117,19 @@ export async function engine(project) {
       busy = false;
     }
   }
-  async function give(zats) {
+  async function give(zats, settlement) {
     if (await read(match, grant.abi, "paid")) throw Error("Campaign complete");
     if (!Number.isSafeInteger(zats) || zats < 1 || zats > 125000000)
       throw Error("Invalid amount");
-    const id = paymentId(keccak256(stringToHex(match + "-" + ++seq)), 0);
+    const id =
+      settlement?.id ??
+      paymentId(keccak256(stringToHex(match + "-" + ++seq)), 0);
     const msg = {
       campaign,
       sourceChain: 56n,
       token: asset,
       beneficiary: receiver,
-      amount: BigInt(zats) * 800n * 10n ** 10n,
+      amount: settlement?.amount ?? BigInt(zats) * 800n * 10n ** 10n,
       paymentId: id,
       settledAt: time,
       expiry: time + 3600n,
@@ -166,6 +168,10 @@ export async function engine(project) {
     throw Error("Replay accepted unexpectedly");
   }
   return {
+    // Only used by the isolated offline recovery exercise.
+    receiver,
+    creditFixture: (zats, settlement) =>
+      exclusive(() => give(zats, settlement)),
     state: () => exclusive(state),
     give: (z) => exclusive(() => give(z)),
     replay: () => exclusive(replay),

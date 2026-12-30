@@ -67,3 +67,21 @@ test("shared demos carry a bounded amount and cannot override a recipient", () =
     assert.equal(initialAmount(hash), "0.005");
   assert.throws(() => shareLink(NaN));
 });
+
+import { checkArchive } from "../showcase/proof.mjs";
+test("archived testnet signature rejects a changed digest without RPC", async () => {
+  assert.equal(await checkArchive(), "151124120");
+  await assert.rejects(
+    checkArchive("0x" + "01".repeat(32)),
+    /Evidence mismatch/,
+  );
+});
+
+import { runRecovery } from "../showcase/rehearse.mjs";
+test("recovered deposit checks the BSC log before one local payout", async () => {
+  assert.equal(await runRecovery(0), null);
+  await assert.rejects(runRecovery(1, true), /Review required/);
+  const result = await runRecovery(1);
+  assert.equal(result.payout, "5");
+  assert.equal(result.amount, "1.166632849743495003");
+});

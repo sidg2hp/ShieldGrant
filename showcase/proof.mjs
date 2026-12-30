@@ -5,12 +5,15 @@ import {
   parseEventLogs,
   erc20Abi,
   verifyTypedData,
+  hashTypedData,
+  recoverAddress,
   formatEther,
   getAddress,
   parseEther,
 } from "viem";
 import { bscTestnet } from "viem/chains";
 import { typed, campaign } from "../lib/receipt.mjs";
+import snapshot from "./pilot-call.json" with { type: "json" };
 import grant from "../artifacts/ShieldGrant.json" with { type: "json" };
 export const hash =
   "0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a";
@@ -24,6 +27,17 @@ export const endpoints = [
 const check = (value) => {
   if (!value) throw Error("Evidence mismatch");
 };
+// The public archive contains no raw mainnet transaction, deposit or beneficiary.
+export async function checkArchive(
+  digest = snapshot.digest,
+  signature = snapshot.signature,
+) {
+  check(
+    getAddress(await recoverAddress({ hash: digest, signature })) ===
+      getAddress(snapshot.signer),
+  );
+  return snapshot.block;
+}
 export async function inspect(c) {
   const abi = grant.abi;
   const [id, receipt, tx, tip] = await Promise.all([
@@ -75,7 +89,11 @@ export async function inspect(c) {
       m.sourceChain === 56n &&
       m.token.toLowerCase() === "0x55d398326f99059ff775485246999027b3197955" &&
       m.beneficiary === recipient &&
-      m.amount >= goal,
+      m.amount === parseEther("1.166632849743495003") &&
+      String(receipt.blockNumber) === snapshot.block &&
+      getAddress(signer) === getAddress(snapshot.signer) &&
+      hashTypedData(typed(97, contract, m)) === snapshot.digest &&
+      sig === snapshot.signature,
   );
   check(
     await verifyTypedData({
@@ -90,7 +108,12 @@ export async function inspect(c) {
       eventName,
       logs: receipt.logs,
     }).filter((x) => x.address.toLowerCase() === address.toLowerCase());
-    check(logs.length === 1);
+    check(
+      logs.length === 1 &&
+        !logs[0].removed &&
+        logs[0].transactionHash === hash &&
+        logs[0].blockHash === receipt.blockHash,
+    );
     return logs[0].args;
   }
   const credited = event("Credited"),
@@ -99,6 +122,7 @@ export async function inspect(c) {
   check(
     credited.id === m.paymentId &&
       credited.amount === m.amount &&
+      credited.cumulative === m.amount &&
       matched.recipient === recipient &&
       matched.bonus === bonus &&
       transfer.to === recipient &&

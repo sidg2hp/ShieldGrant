@@ -224,13 +224,18 @@ try {
     await see("Recovered at block 101");
     await p
       .locator(".rehearsal")
-      .last()
+      .first()
       .evaluate((e) => e.scrollIntoView({ block: "center" }));
   }
   await shot(
     "The missing hash",
     "The pilot needed help. Our worker recovered the hash in replay. Try three confirmations or a duplicate in the scanner.",
   );
+  await p.context().setOffline(true);
+  await click("Check saved signature offline");
+  await see("Signature matches the saved signer");
+  assert.equal(await p.locator(".intro .etch text").textContent(), "PILOT");
+  await p.context().setOffline(false);
   await click("Verify on BSC");
   await see(
     /Verified at block|Public RPC unavailable|Evidence mismatch/,
@@ -297,7 +302,7 @@ try {
   await see("Both amount signatures verified");
   for (const [label, result] of [
     ["Two confirmations", "Wait for another block"],
-    ["Third confirmation", "Recovered at block 101"],
+    ["Third confirmation", "rejected the duplicate receipt"],
     ["Duplicate output", "Two matching outputs"],
     ["Changed block", "Retry the scan"],
   ]) {
