@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="222" height="32" viewBox="0 0 222 32" role="img" aria-label="Try ShieldGrant ZEC demo">
+ <rect width="222" height="32" rx="6" fill="#132f29"/>
+ <path d="M8 16l9-9 9 9-9 9zM12 16l5-5 5 5-5 5z" fill="#ffcd68" fill-rule="evenodd"/>
+ <path d="M134 1v30" stroke="#699489" stroke-dasharray="2 3"/>
+ <g font-family="Verdana,Arial,sans-serif" font-size="12" font-weight="bold"><text x="32" y="20" fill="#fff9eb">Try ShieldGrant</text><text x="144" y="20" fill="#ffcd68">ZEC demo</text></g>
+</svg>

@@ -85,3 +85,22 @@ test("recovered deposit checks the BSC log before one local payout", async () =>
   assert.equal(result.payout, "5");
   assert.equal(result.amount, "1.166632849743495003");
 });
+
+import { compareBuilds } from "../showcase/proof.mjs";
+import { encodeDeployData, zeroAddress, zeroHash } from "viem";
+import matchBuild from "../artifacts/ShieldGrant.json" with { type: "json" };
+import tokenBuild from "../artifacts/DemoCredit.json" with { type: "json" };
+test("deployment check rejects changed sponsor terms and token bytecode", () => {
+  const args = [...Array(5).fill(zeroAddress), 1n, 5n, 90n, zeroHash];
+  const input = encodeDeployData({ ...matchBuild, args });
+  compareBuilds(input, tokenBuild.bytecode, args);
+  assert.throws(
+    () => compareBuilds(input, tokenBuild.bytecode + "00", args),
+    /Evidence mismatch/,
+  );
+  args[6] = 6n;
+  assert.throws(
+    () => compareBuilds(input, tokenBuild.bytecode, args),
+    /Evidence mismatch/,
+  );
+});

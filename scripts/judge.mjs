@@ -8,6 +8,7 @@ console.log("ARCHIVE | Signature matches saved digest and signer from BSC testne
   await checkArchive(), "(no chain-state claim).");
 if (process.env.REQUIRE_RPC === "1") {
   const proof = await verify();
+  console.log("LIVE | Both testnet deployment inputs match compiled code and campaign terms.");
   console.log("LIVE | BSC testnet attestation for", proof.amount, "USDT and",
     proof.bonus, "tUSD payout verified at block", proof.block);
 } else {

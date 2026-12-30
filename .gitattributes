@@ -1,0 +1,2 @@
+# Preserve the original Solidity metadata hash for byte-for-byte verification.
+contracts/ShieldGrant.sol -text

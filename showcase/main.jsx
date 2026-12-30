@@ -36,7 +36,14 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import Post from "./Route";
-import { hash, contract, explorer, verify, checkArchive } from "./proof.mjs";
+import {
+  builds,
+  hash,
+  contract,
+  explorer,
+  verify,
+  checkArchive,
+} from "./proof.mjs";
 import "./style.css";
 const repo = "https://github.com/sidg2hp/ShieldGrant";
 const first = {
@@ -269,12 +276,33 @@ function Proof() {
                 : "Verify on BSC"}{" "}
             <Search />
           </button>
+          <details>
+            <summary>How to reproduce the build check</summary>
+            <p>
+              Run npm ci, then run npm run judge with REQUIRE_RPC=1 in the
+              source repository. Compare both creation transactions with the
+              compiled bytecode and all nine grant settings.
+            </p>
+            {builds.map((id, i) => (
+              <a
+                key={id}
+                className="line"
+                href={explorer + "/tx/" + id}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {i ? "Test credit" : "Grant"} deployment <ArrowUpRight />
+              </a>
+            ))}
+          </details>
           <div aria-live="polite">
             {error && <p role="alert">{error}</p>}
             {ok && (
               <div className="success">
                 <strong>Verified at block {status.block}</strong>
                 {[
+                  "Both deployment inputs match the builds",
+                  "Campaign terms match",
                   "EIP-712 signer matches",
                   "Payment ID marked used",
                   "5 tUSD transfer confirmed",
@@ -887,11 +915,19 @@ function App() {
                   <>
                     <h3>What stays private?</h3>
                     <p>
-                      Shielded ZEC hides the funding address on-chain. The swap
-                      deposit and USDT payment are public. Amounts and timing
-                      may link them. The provider sees routing information.
-                      Sponsors rely on a verifier and cannot detect
-                      self-funding.
+                      <b>Public observers</b> can see the transparent ZEC
+                      deposit and the maintainer’s USDT payment. Spending from
+                      Shield hides the funding address, but timing and amounts
+                      may link the two payments.
+                    </p>
+                    <p>
+                      <b>NEAR Intents</b> sees the route. The pilot used a
+                      public swap. Confidential quotes were tested separately.
+                    </p>
+                    <p>
+                      <b>Sponsors</b> see the credited amount and payment ID.
+                      They trust a verifier. A unique payment proves neither a
+                      unique donor nor independent funding.
                     </p>
                   </>
                 ) : (

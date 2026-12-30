@@ -15,6 +15,16 @@
 
 Confirm registration and team details in HackQuest. Select the track and check any additional form fields. The public proof verifies the BSC testnet payout. Arrange a private walkthrough of the original settlement if needed. Linking the two mainnets publicly may identify a wallet. Keep raw orders, credentials and receipt URLs private.
 
+## What judges can verify
+
+| Track criterion | ShieldGrant evidence | Try it |
+| --- | --- | --- |
+| Functionality | Our self-funded pilot turned 0.0015 ZEC into 1.166633 USDT on BSC mainnet. When the source ID was missing, we assisted the original verification and later reproduced recovery locally. | [Replay a missing ID](https://sidg2hp.github.io/ShieldGrant/#proof) with synthetic data. Compare two confirmations with three. |
+| ZEC adoption | A supporter can spend a shielded NoirWallet balance on an open-source release. The maintainer needs only a BSC address. | Open Privacy to see who can link the public deposit and payout. |
+| BNB Chain value | USDT settles on BSC. A signed receipt crossed the pilot goal and released 5 tUSD once on BSC testnet. | Verify both deployments, the signer and the [test credit transfer](https://testnet.bscscan.com/tx/0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a). |
+| User experience | A reviewer can test underfunding, goal completion and a duplicate receipt without a wallet or funds. | [Preview a partial donation](https://sidg2hp.github.io/ShieldGrant/#demo=500000), finish the goal, then try the receipt again. |
+| Adoption potential | A maintainer can share a release demo in a README. A sponsor can evaluate terms and inspect an escrow statement. | Copy the demo badge and open the [sponsor desk](https://sidg2hp.github.io/ShieldGrant/#desk). Independent maintainer adoption is still to be tested. |
+
 ## Submission order
 
 1. Open the HackQuest brief above. Confirm registration, team membership and the Shielded Labs × NoirWallet track.

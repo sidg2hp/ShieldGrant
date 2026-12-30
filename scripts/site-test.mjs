@@ -94,6 +94,15 @@ try {
   );
   await click("0.005");
   await p.getByText("Share this demo amount").click();
+  await p.getByText("Preview GitHub badge").click();
+  const badge = p.getByAltText("Try the ShieldGrant ZEC demo");
+  await badge.evaluate((i) => i.decode());
+  assert.equal(await badge.evaluate((i) => i.naturalWidth), 222);
+  assert.equal(
+    await p.getByLabel("Badge Markdown").inputValue(),
+    "[![Try the ShieldGrant ZEC demo](https://sidg2hp.github.io/ShieldGrant/badge.svg)](https://sidg2hp.github.io/ShieldGrant/#demo=500000)",
+  );
+  await p.getByText("Preview GitHub badge").click();
   await click("Create QR");
   await see("Save QR");
   assert(
@@ -110,6 +119,7 @@ try {
   await see("Your preview covers 100%");
   assert.equal(await p.locator(".etch .planned").count(), 70);
   await click("Privacy");
+  await see("Public observers");
   await p.mouse.wheel(0, 420);
   await shot(
     "Who sees what?",
@@ -253,6 +263,7 @@ try {
     fs.writeFileSync(".local/slides.json", JSON.stringify(slides));
   if (process.env.REQUIRE_RPC) {
     await see("Verified at block");
+    await see("Both deployment inputs match the builds");
     assert.equal(
       await p.locator(".intro .etch text").textContent(),
       "VERIFIED",

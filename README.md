@@ -1,5 +1,9 @@
 # ShieldGrant
 
+[![Try the ShieldGrant ZEC demo](https://sidg2hp.github.io/ShieldGrant/badge.svg)](https://sidg2hp.github.io/ShieldGrant/#demo=500000)
+
+Choose an amount and open **Share this demo amount → Copy README badge** to invite reviewers to a wallet-free simulation. Only the amount travels in the link.
+
 **Give from shielded ZEC. Receive USDT on BNB Smart Chain. Unlock a sponsor bonus once.**
 
 [Try the demo](https://sidg2hp.github.io/ShieldGrant/) · [Watch the narrated pitch](https://sidg2hp.github.io/ShieldGrant/pitch.mp4) · [Inspect the match transaction](https://testnet.bscscan.com/tx/0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a) · [Validation](VALIDATION.md)
@@ -25,7 +29,7 @@ For a fresh checkout, use Node 24.13+ and run `npm ci` then `npm run judge`. Thi
 1. Open the demo. Choose **Full goal** and preview the donation, then run it. For a two-step demo, start with the default 0.005 ZEC and choose **Finish** after the first credit. The browser deploys both Solidity contracts, funds escrow, signs a synthetic EIP-712 receipt and checks the recipient balance.
 2. Try the duplicate. The contract reverts. Save the receipt and check it again in the same dialog. Change its amount to test rejection.
 3. In Sponsor desk, submit a proposal and approve its terms. Choose two smaller payments to see the threshold in action. Proposals stay in local storage. Refreshing resets the EVM. The featured [ShieldGrant v1.1 toolkit](RECOVERY.md) belongs to this repository. All funding on this site is simulated.
-4. Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and click Verify on BSC. This makes read-only requests to public RPC providers. It checks the finalized testnet transaction, signer, campaign, consumed payment ID and token transfer.
+4. Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and click Verify on BSC. This makes read-only requests to public RPC providers. It compares both deployment inputs with the compiled builds and all nine grant settings. It checks the finalized testnet transaction, signer, campaign, consumed payment ID and token transfer.
 
 5. For a private review, expand Compare a transfer privately after verification. Disconnect from the network and enter the BSC mainnet transaction hash. The browser recomputes the payment ID for chain 56 and log indices 0 through 4095. A match links the supplied hash and log index to the signed receipt. Check the actual USDT transfer separately on BSC. Only use a trusted copy of the app.
 

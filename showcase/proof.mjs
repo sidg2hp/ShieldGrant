@@ -2,6 +2,7 @@ import {
   createPublicClient,
   http,
   decodeFunctionData,
+  encodeDeployData,
   parseEventLogs,
   erc20Abi,
   verifyTypedData,
@@ -15,6 +16,11 @@ import { bscTestnet } from "viem/chains";
 import { typed, campaign } from "../lib/receipt.mjs";
 import snapshot from "./pilot-call.json" with { type: "json" };
 import grant from "../artifacts/ShieldGrant.json" with { type: "json" };
+import credit from "../artifacts/DemoCredit.json" with { type: "json" };
+export const builds = [
+  "0x50d5d68c8a9fcaaec3bb07af12d785eaa4c1210511ac5c53926bd44fb25dff99",
+  "0xbc471584418ec6e894ccacaf93b7a6198e88d577136b96f418ad82226423c8d4",
+];
 export const hash =
   "0x50dd98524df48202dd690eefacd1e5065edcbf22b346c40c45f8c9c2130f117a";
 export const contract = "0x3bbd75728cb315ab3a33082541fd0eca13c40367";
@@ -37,6 +43,30 @@ export async function checkArchive(
       getAddress(snapshot.signer),
   );
   return snapshot.block;
+}
+export function compareBuilds(grantInput, creditInput, args) {
+  check(
+    creditInput === credit.bytecode &&
+      grantInput ===
+        encodeDeployData({ abi: grant.abi, bytecode: grant.bytecode, args }),
+  );
+}
+async function creation(c, hash, address, before) {
+  const [tx, r] = await Promise.all([
+    c.getTransaction({ hash }),
+    c.getTransactionReceipt({ hash }),
+  ]);
+  check(
+    tx.hash === hash &&
+      tx.to === null &&
+      r.transactionHash === hash &&
+      r.status === "success" &&
+      r.contractAddress?.toLowerCase() === address.toLowerCase() &&
+      r.blockNumber < before &&
+      tx.blockHash === r.blockHash &&
+      (await c.getBlock({ blockNumber: r.blockNumber })).hash === r.blockHash,
+  );
+  return tx.input;
 }
 export async function inspect(c) {
   const abi = grant.abi;
@@ -66,7 +96,7 @@ export async function inspect(c) {
       args,
       blockNumber: tip.number,
     });
-  const [block, signer, token, recipient, paid, used, goal, bonus] =
+  const [block, signer, token, recipient, paid, used, goal, bonus, deadline] =
     await Promise.all([
       c.getBlock({ blockNumber: receipt.blockNumber }),
       read("signer"),
@@ -76,6 +106,7 @@ export async function inspect(c) {
       read("used", [m.paymentId]),
       read("goal"),
       read("bonus"),
+      read("deadline"),
     ]);
   check(
     block.hash === receipt.blockHash &&
@@ -102,6 +133,22 @@ export async function inspect(c) {
       signature: sig,
     }),
   );
+  check(m.settledAt <= deadline);
+  const [grantInput, creditInput] = await Promise.all([
+    creation(c, builds[0], contract, receipt.blockNumber),
+    creation(c, builds[1], token, receipt.blockNumber),
+  ]);
+  compareBuilds(grantInput, creditInput, [
+    signer,
+    m.beneficiary,
+    recipient,
+    m.token,
+    token,
+    goal,
+    bonus,
+    deadline,
+    campaign,
+  ]);
   function event(eventName, address = contract, source = abi) {
     const logs = parseEventLogs({
       abi: source,
