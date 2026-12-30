@@ -10,6 +10,16 @@ Choose an amount and open **Share this demo amount → Copy README badge** to in
 
 An open-source maintainer can accept a stable asset without managing a Zcash wallet. A donor can pay from a shielded balance without publishing a source address in the sponsor contract. A sponsor can commit a bonus before fundraising and audit each credit afterward.
 
+### Try a sponsor round
+
+Open [Sponsor desk](https://sidg2hp.github.io/ShieldGrant/#desk) → Run a multi-project round → Approve sample guide. Lower the budget to 9 to see the cap, then restore 10 and fund the round. Open a Round 1 campaign and fill its goal. The other bonus stays reserved. Round 2 reuses terms with fresh contract instances. This is a browser simulation with a per-round budget and separate local escrows. Reloading clears their balances.
+
+### Check a downloaded receipt
+
+Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) → Verify on BSC → Download evidence. In a separate checkout after `npm ci`, run `npm run evidence -- "path/to/shieldgrant-pilot.json"`. The checker uses the repository’s pinned transaction and testnet endpoints, reconstructs the evidence and compares every field. Internet access is required. This verifies the BSC testnet payout and attestation. The original mainnet transfers are private review material.
+
+[Leave public demo feedback](https://github.com/sidg2hp/ShieldGrant/issues/new?template=review.md). Please omit all payment identifiers.
+
 ![ShieldGrant campaign demo](docs/campaign.jpg)
 
 ## Check the hardest case first

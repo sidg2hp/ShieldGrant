@@ -15,6 +15,7 @@
     "worker": "node scripts/worker.mjs",
     "format": "prettier --write app lib scripts",
     "browser": "node scripts/browser.mjs",
+    "evidence": "npm run compile && node scripts/evidence.mjs",
     "judge": "npm run compile && node --test scripts/campaign.test.mjs scripts/zcash.test.mjs scripts/checks.mjs && node scripts/judge.mjs",
     "test:recovery": "npm run compile && node --test scripts/zcash.test.mjs scripts/checks.mjs && node scripts/state.mjs",
     "replay:pilot": "node scripts/replay-pilot.mjs",

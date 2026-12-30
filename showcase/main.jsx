@@ -312,9 +312,19 @@ function Proof() {
                     {x}
                   </div>
                 ))}
-                <button className="link" onClick={() => download(status)}>
-                  Download verification <Download />
+                <button
+                  className="link"
+                  onClick={() => download(status, "shieldgrant-pilot.json")}
+                >
+                  Download evidence <Download />
                 </button>
+                <p className="small">
+                  Check the file against fresh testnet data in a separate
+                  checkout. After npm ci, run{" "}
+                  <code>npm run evidence -- shieldgrant-pilot.json</code>. This
+                  checks the payout and signed attestation. It contains no raw
+                  mainnet transactions.
+                </p>
               </div>
             )}
           </div>
@@ -334,7 +344,8 @@ function Proof() {
     </section>
   );
 }
-function Desk({ list, update, open, stats, masked, mask }) {
+import { Round, prepareRound } from "./Round.jsx";
+function Desk({ launch, list, update, open, stats, masked, mask }) {
   const [creating, toggle] = useState(false);
   function submit(e) {
     e.preventDefault();
@@ -392,6 +403,27 @@ function Desk({ list, update, open, stats, masked, mask }) {
       ) : (
         <>
           <Portfolio list={list} stats={stats} download={download} />
+          <Round
+            list={list}
+            stats={stats}
+            launch={launch}
+            example={() =>
+              update([
+                {
+                  id: crypto.randomUUID(),
+                  author: "ShieldGrant",
+                  name: "Receipt field guide",
+                  desc: "A sample guide for checking the public payout.",
+                  detail:
+                    "Document the independent receipt checks for first-time maintainers.",
+                  status: "open",
+                  goal: 6,
+                  bonus: 5,
+                },
+                ...list,
+              ])
+            }
+          />
           <div className="paper">
             <div className="row">
               <h2>Release proposals</h2>
@@ -460,9 +492,12 @@ function Desk({ list, update, open, stats, masked, mask }) {
               <div className="proposal" key={x.id}>
                 <div>
                   <small>
+                    {x.round && "Round " + x.round + " · "}
                     {x.author} ·{" "}
                     {x.status === "open"
-                      ? "Approved"
+                      ? stats[x.id]?.paid
+                        ? "Match paid"
+                        : "Approved"
                       : x.status === "pending"
                         ? "Awaiting review"
                         : "Declined"}
@@ -581,6 +616,19 @@ function App() {
     } finally {
       wait(false);
     }
+  }
+  function launch(items) {
+    run(async () => {
+      const { engine } = await import("./engine.mjs");
+      const created = await prepareRound(items, engine);
+      const balances = {};
+      for (const { item, m, state } of created) {
+        machines.current.set(item.id, m);
+        balances[item.id] = state;
+      }
+      setStats((old) => ({ ...old, ...balances }));
+      update([...items, ...list]);
+    });
   }
   function open(x) {
     run(async () => {
@@ -703,6 +751,7 @@ function App() {
             stats={stats}
             list={list}
             update={update}
+            launch={launch}
             open={open}
           />
         ) : page === "proof" ? (
@@ -712,6 +761,7 @@ function App() {
             <div className="pair spread">
               <div className="story">
                 <div className="edition">
+                  {project.round && "Round " + project.round + " / "}
                   {project.author} &nbsp; / &nbsp;{" "}
                   {project.version || "Open source"} &nbsp; / &nbsp; Release
                   fund
@@ -844,7 +894,7 @@ function App() {
                     View latest receipt <FileCheck2 />
                   </button>
                 )}
-                {state.paid && (
+                {state.paid && !project.round && (
                   <button
                     className="link full"
                     onClick={() => {
@@ -960,6 +1010,13 @@ function App() {
       </main>
       <footer>
         <span>ShieldGrant · BNB Privacy Hackathon</span>
+        <a
+          href={repo + "/issues/new?template=review.md"}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Leave public feedback <ArrowUpRight />
+        </a>
         <a href="./pitch.mp4" target="_blank" rel="noreferrer">
           <Play /> Watch pitch
         </a>

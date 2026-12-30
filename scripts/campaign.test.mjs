@@ -104,3 +104,33 @@ test("deployment check rejects changed sponsor terms and token bytecode", () => 
     /Evidence mismatch/,
   );
 });
+
+import { planRound, prepareRound } from "../showcase/rounds.mjs";
+test("sponsor budget cannot exceed cap or repeat a project", () => {
+  const a = { id: "a", status: "open", goal: 10, bonus: 5 },
+    b = { ...a, id: "b" };
+  for (const pair of [
+    [a, a],
+    [a, { ...b, status: "pending" }],
+    [a, { ...b, round: 1 }],
+  ])
+    assert.throws(() => planRound(pair, 10, 1));
+  assert.throws(() => planRound([a, b], 9, 1));
+});
+test("two independently funded rounds keep bonuses isolated", async () => {
+  const templates = ["a", "b"].map((id) => ({
+    id,
+    status: "open",
+    goal: 10,
+    bonus: 5,
+  }));
+  const machines = await Promise.all(
+    [1, 2].map((n) => prepareRound(planRound(templates, 10, n), engine)),
+  );
+  const all = machines.flat();
+  assert.equal(new Set(all.map((x) => x.item.id)).size, 4);
+  assert.equal((await all[0].m.give(1250000)).payout, "5");
+  await all[0].m.replay();
+  for (const { m } of all.slice(1)) assert.equal((await m.state()).escrow, "5");
+  assert.equal((await all[0].m.state()).escrow, "0");
+});

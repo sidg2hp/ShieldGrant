@@ -131,6 +131,23 @@ try {
     "A grant for recovery tools",
     "The sponsor approves the terms up front. Our v1.1 toolkit lets maintainers replay a missing transaction ID offline.",
   );
+  const sample = await browser.newPage({
+    viewport: { width: 360, height: 780 },
+  });
+  await sample.goto(p.url().split("#")[0] + "#desk");
+  await sample.getByText("Run a multi-project round").click();
+  await sample.getByText("Approve sample guide").click();
+  await sample.getByText("Fund round 1").click();
+  await sample
+    .getByText("2 releases · 10 tUSD approved", { exact: false })
+    .first()
+    .waitFor();
+  assert(
+    await sample.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await sample.close();
   await click("New campaign");
   for (const [key, value] of Object.entries({
     name: "Wallet recovery",
@@ -226,7 +243,7 @@ try {
   assert.equal(await p.locator(".intro .etch text").textContent(), "PILOT");
   await shot(
     "The real pilot",
-    "We sent 0.0015 shielded ZEC through Noir Wallet and NEAR Intents. Our wallet received 1.166633 USDT on BSC.",
+    "Self-funded mainnet pilot · 0.0015 ZEC from NoirWallet via NEAR Intents delivered 1.166633 USDT to our BSC wallet.",
   );
   await p.locator("summary").first().click();
   if (process.env.PITCH) {
@@ -257,13 +274,22 @@ try {
     .evaluate((e) => e.scrollIntoView({ block: "center" }));
   await shot(
     "Verify it yourself",
-    "Five test credits paid once. Verify the signer and transfer at sidg2hp.github.io/ShieldGrant/#proof",
+    "BSC testnet · Five test credits paid once. Check both builds and download the evidence at sidg2hp.github.io/ShieldGrant/#proof",
   );
   if (slides.length)
     fs.writeFileSync(".local/slides.json", JSON.stringify(slides));
   if (process.env.REQUIRE_RPC) {
     await see("Verified at block");
     await see("Both deployment inputs match the builds");
+    const [pack] = await Promise.all([
+      p.waitForEvent("download"),
+      click("Download evidence"),
+    ]);
+    await pack.saveAs(".local/check-pilot.json");
+    assert.equal(
+      JSON.parse(fs.readFileSync(".local/check-pilot.json")).chainId,
+      97,
+    );
     assert.equal(
       await p.locator(".intro .etch text").textContent(),
       "VERIFIED",
@@ -337,6 +363,22 @@ try {
     }
   }
   await click("Reset local campaign");
+  await see("Preview donation");
+  await click("Sponsor desk");
+  await p.getByText("Run a multi-project round").click();
+  await p.getByLabel("Round budget").fill("9");
+  await see("Over budget by 1");
+  assert(await p.getByRole("button", { name: "Fund round 1" }).isDisabled());
+  await p.getByLabel("Round budget").fill("10");
+  await click("Fund round 1");
+  await see("2 releases · 10 tUSD approved");
+  await click("Fund round 2");
+  await see("Round 2 · 2 releases");
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  console.log("PASS over-budget rejection and two multi-project rounds");
+  await click("Campaign");
   await see("Preview donation");
   console.log("PASS sponsor, partial, match, replay, receipt checks, mobile");
 } catch (e) {

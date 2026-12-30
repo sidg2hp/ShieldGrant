@@ -177,6 +177,17 @@ export async function inspect(c) {
       transfer.value === bonus,
   );
   return {
+    schema: "shieldgrant-pilot/1",
+    scope:
+      "BSC testnet payout only. Mainnet settlement is attested by the signer.",
+    chainId: 97,
+    contract,
+    deployments: builds,
+    campaign,
+    blockHash: receipt.blockHash,
+    goal: formatEther(goal),
+    digest: snapshot.digest,
+    signature: sig,
     amount: formatEther(m.amount),
     bonus: formatEther(bonus),
     block: String(receipt.blockNumber),
