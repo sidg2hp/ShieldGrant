@@ -2,7 +2,9 @@ import { chromium } from "playwright-core";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-const steps = JSON.parse(fs.readFileSync(".local/slides.json"));
+const captures = JSON.parse(fs.readFileSync(".local/slides.json"));
+const order = [0, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 11];
+const steps = order.map((i) => captures[i]);
 // Cut only at silence. Each group matches one slide.
 const regions = [
   [[2.75, 8.97]],
@@ -26,7 +28,8 @@ const regions = [
 ];
 const audio = [],
   lengths = [];
-for (const [i, segments] of regions.entries()) {
+for (const i of order) {
+  const segments = regions[i];
   let duration = 0;
   for (const [a, b] of segments) {
     const n = audio.length;
