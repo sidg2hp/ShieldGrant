@@ -35,7 +35,7 @@ import {
   Globe,
   ClipboardCheck,
 } from "lucide-react";
-import Route from "./Route";
+import Weave from "./Route";
 import { hash, contract, explorer, verify } from "./proof.mjs";
 import "./style.css";
 const repo = "https://github.com/sidg2hp/ShieldGrant";
@@ -46,7 +46,7 @@ const first = {
   author: "sidg2hp",
   desc: "Give from shielded ZEC. Fund open source in USDT on BNB Smart Chain.",
   detail:
-    "Our pilot settled, but the swap provider omitted the Zcash transaction ID. Our worker recovered it in replay. Try the scanner under Settlement proof or reuse our outage fixtures and recovery guide.",
+    "The USDT landed in our wallet, but the swap provider left out the Zcash transaction ID. We had to step in to verify the payment. We’re publishing the recovery code and test cases so another maintainer can reproduce the problem without asking a donor to pay twice.",
   goal: 10,
   bonus: 5,
   status: "open",
@@ -169,6 +169,7 @@ function Proof() {
   return (
     <section className="proof">
       <div className="intro">
+        <Weave funded={100} variant="proof" />
         <div className="tag">
           <ShieldCheck /> Self-funded pilot
         </div>
@@ -313,13 +314,14 @@ function Desk({ list, update, open, stats, masked, mask }) {
   return (
     <>
       <div className="intro">
+        <Weave preview={masked ? 0 : 100} variant="desk" />
         <div className="tag">
           <Boxes /> Local workspace
         </div>
         <h1>Sponsor desk</h1>
         <p>
-          Propose an open-source release, review its terms as a sponsor, then
-          fund the bonus in a private browser EVM. All roles run on this device.
+          Write a release proposal, then take the sponsor’s seat. Approve the
+          goal and set aside test credits in this browser.
         </p>
       </div>
       <button
@@ -608,6 +610,8 @@ function App() {
     }
     e.target.value = "";
   }
+  const portion =
+    valid && !state.paid ? Math.min(100 - pct, (usd / project.goal) * 100) : 0;
   return (
     <>
       <header>
@@ -663,16 +667,12 @@ function App() {
           <>
             <div className="pair spread">
               <div className="story">
-                <div className="folio">
-                  {project.name} {project.version} <span> / </span>{" "}
-                  {project.author}
-                </div>
                 <h1>
                   {project.id === first.id ? (
                     <>
-                      Private giving for
+                      Fund the Zcash
                       <br />
-                      open source.
+                      recovery toolkit
                     </>
                   ) : (
                     project.name
@@ -680,15 +680,144 @@ function App() {
                 </h1>
                 <p className="lead">
                   {project.id === first.id
-                    ? "Support a release from your shielded Zcash balance. The maintainer receives USDT on BNB Smart Chain."
+                    ? "Help open-source maintainers verify donations when a swap provider leaves out the transaction ID."
                     : project.desc}
                 </p>
-                <Route />
-                <button className="pilot" onClick={() => navigate("proof")}>
-                  <span>View pilot receipt</span>
-                  <b>0.0015 ZEC → 1.166633 USDT</b>
-                  <ArrowUpRight />
-                </button>
+                <Weave funded={pct} preview={portion} />
+                <div className="legend" aria-live="polite">
+                  <strong>
+                    {state.paid
+                      ? "Goal reached"
+                      : valid
+                        ? "Your preview covers " + fmt(portion) + "%"
+                        : "Enter an amount"}
+                  </strong>
+                  <span className={state.total ? "paid" : ""}>
+                    {fmt(state.total)} funded so far
+                  </span>
+                  <span>{project.goal} USDT goal</span>
+                </div>
+              </div>
+              <aside className="paper">
+                <div className="row">
+                  <h2>{state.paid ? "Match released" : "Try a donation"}</h2>
+                </div>
+                {state.paid ? (
+                  <>
+                    <p>
+                      The contract paid {state.payout} test credits. The
+                      maintainer keeps the original contribution.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <label htmlFor="amount">You give from shielded Zcash</label>
+                    <div className="entry">
+                      <input
+                        id="amount"
+                        value={amount}
+                        onChange={(e) => change(e.target.value)}
+                        inputMode="decimal"
+                        autoComplete="off"
+                      />
+                      <b>ZEC</b>
+                    </div>
+                    <div className="choices">
+                      {[0.2, 0.4, 0.6, 1].map((x) => {
+                        const n = remaining(project.goal, state, x * 100);
+                        return (
+                          <button
+                            key={x}
+                            aria-pressed={Number(n) === Number(amount)}
+                            onClick={() => change(String(n))}
+                          >
+                            {x === 1
+                              ? state.total
+                                ? "Finish"
+                                : "Full goal"
+                              : n}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="row quote">
+                      <span>Maintainer receives</span>
+                      <strong>
+                        {valid ? fmt(usd) + " USDT" : "Enter up to 1.25 ZEC"}
+                      </strong>
+                    </div>
+                    <div className="row quote">
+                      <span>Left to reach the goal</span>
+                      <strong>
+                        {fmt(
+                          Math.max(
+                            0,
+                            project.goal - state.total - (valid ? usd : 0),
+                          ),
+                        )}{" "}
+                        USDT
+                      </strong>
+                    </div>
+                    <div className="row quote">
+                      <span>Sponsor bonus at goal</span>
+                      <strong>{project.bonus} test credits</strong>
+                    </div>
+                    <button
+                      disabled={!valid || busy}
+                      className="primary"
+                      onClick={preview}
+                    >
+                      Preview donation <ArrowRight />
+                    </button>
+                    <small className="center">
+                      <ShieldCheck /> Simulation only. No wallet or funds
+                      needed.
+                    </small>
+                  </>
+                )}
+                {state.receipt && (
+                  <button
+                    className="secondary full"
+                    onClick={() => {
+                      show(state);
+                      step(4);
+                      replay(false);
+                      mark("");
+                      dialog.current.showModal();
+                    }}
+                  >
+                    View latest receipt <FileCheck2 />
+                  </button>
+                )}
+                {state.paid && (
+                  <button
+                    className="link full"
+                    onClick={() => {
+                      machines.current.delete(project.id);
+                      save(project, undefined);
+                      change(remaining(project.goal));
+                    }}
+                  >
+                    <RotateCcw /> Reset local campaign
+                  </button>
+                )}
+                {state.entries?.length > 0 && (
+                  <Books state={state} download={download} />
+                )}
+              </aside>
+            </div>
+            <button className="pilot" onClick={() => navigate("proof")}>
+              <strong>Real pilot payment</strong>
+              <span>
+                0.0015 ZEC sent from Noir Wallet <ArrowRight /> 1.166633 USDT
+                received on BNB Smart Chain
+              </span>
+              <b>
+                View receipt <ArrowUpRight />
+              </b>
+            </button>
+            <section className="pair notes">
+              <div>
                 <div className="tabs">
                   {["Release", "Privacy", "How it works"].map((x) => (
                     <button
@@ -702,7 +831,11 @@ function App() {
                 </div>
                 {tab === "Release" ? (
                   <>
-                    <h3>What the release adds</h3>
+                    <h3>
+                      {project.id === first.id
+                        ? "Why we built this"
+                        : "What the release adds"}
+                    </h3>
                     <p>{project.detail} Funding is simulated.</p>
                     {project.id === first.id && (
                       <div className="sources">
@@ -749,146 +882,16 @@ function App() {
                   Inspect the real pilot <ArrowRight />
                 </button>
               </div>
-              <aside className="paper">
-                <div className="row">
-                  <h2>{state.paid ? "Match released" : "Try a donation"}</h2>
-                  <span className="muted">Simulation</span>
-                </div>
-                <div className="money">
-                  <strong>${fmt(state.total)}</strong> of ${project.goal} goal
-                </div>
-                <div
-                  role="progressbar"
-                  aria-label="Goal funded"
-                  aria-valuenow={Math.round(pct)}
-                  className="track"
-                >
-                  <div style={{ width: pct + "%" }} />
-                  <i
-                    style={{
-                      width:
-                        (valid && !state.paid
-                          ? Math.min(100 - pct, (usd / project.goal) * 100)
-                          : 0) + "%",
-                    }}
-                  />
-                </div>
-                <div className="row small">
-                  <span>
-                    {valid && !state.paid
-                      ? "With donation · " +
-                        fmt(Math.min(100, pct + (usd / project.goal) * 100)) +
-                        "%"
-                      : "Simulated USDT"}
-                  </span>
-                  <b>{fmt(pct)}% funded</b>
-                </div>
-                <div className={"bonus " + (state.paid ? "done" : "")}>
-                  <Gift />
-                  <div>
-                    <b>{project.bonus} tUSD sponsor bonus</b>
-                    <small>
-                      {state.paid
-                        ? "Released once · Test credits"
-                        : "Test credits unlock at the goal"}
-                    </small>
-                  </div>
-                  {state.paid ? <CheckCircle2 /> : <LockKeyhole />}
-                </div>
-                <hr />
-                {state.paid ? (
-                  <>
-                    <h2>Release funded</h2>
-                    <p>
-                      The contract paid {state.payout} test credits. The
-                      maintainer keeps the original contribution.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <label htmlFor="amount">You give</label>
-                    <div className="entry">
-                      <input
-                        id="amount"
-                        value={amount}
-                        onChange={(e) => change(e.target.value)}
-                        inputMode="decimal"
-                        autoComplete="off"
-                      />
-                      <b>
-                        <i>Ƶ</i> ZEC
-                      </b>
-                    </div>
-                    <div className="choices">
-                      {[0.2, 0.4, 0.6, 1].map((x) => {
-                        const n = remaining(project.goal, state, x * 100);
-                        return (
-                          <button
-                            key={x}
-                            aria-pressed={Number(n) === Number(amount)}
-                            onClick={() => change(String(n))}
-                          >
-                            {x === 1
-                              ? state.total
-                                ? "Finish"
-                                : "Full goal"
-                              : n}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div className="row quote">
-                      <span>Maintainer gets</span>
-                      <strong>
-                        {valid ? fmt(usd) + " USDT" : "Enter up to 1.25 ZEC"}
-                      </strong>
-                    </div>
-                    <button
-                      disabled={!valid || busy}
-                      className="primary"
-                      onClick={preview}
-                    >
-                      Preview donation <ArrowRight />
-                    </button>
-                    <small className="center">
-                      <ShieldCheck /> No wallet needed. No funds move.
-                    </small>
-                    {project.id === first.id && valid && (
-                      <Share key={zats} zats={zats} />
-                    )}
-                  </>
+              <div className="byline">
+                <b>
+                  {project.name} {project.version}
+                </b>{" "}
+                by {project.author}
+                {project.id === first.id && valid && !state.paid && (
+                  <Share key={zats} zats={zats} />
                 )}
-                {state.receipt && (
-                  <button
-                    className="secondary full"
-                    onClick={() => {
-                      show(state);
-                      step(4);
-                      replay(false);
-                      mark("");
-                      dialog.current.showModal();
-                    }}
-                  >
-                    View latest receipt <FileCheck2 />
-                  </button>
-                )}
-                {state.paid && (
-                  <button
-                    className="link full"
-                    onClick={() => {
-                      machines.current.delete(project.id);
-                      save(project, undefined);
-                      change(remaining(project.goal));
-                    }}
-                  >
-                    <RotateCcw /> Reset local campaign
-                  </button>
-                )}
-                {state.entries?.length > 0 && (
-                  <Books state={state} download={download} />
-                )}
-              </aside>
-            </div>
+              </div>
+            </section>
           </>
         )}
       </main>

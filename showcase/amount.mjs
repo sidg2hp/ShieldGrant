@@ -15,5 +15,5 @@ export function shareLink(zats) {
 }
 export function initialAmount(hash) {
   const n = /^#demo=([1-9][0-9]{0,8})$/.exec(hash)?.[1];
-  return n && Number(n) <= 125000000 ? decimal(Number(n)) : "0.0125";
+  return n && Number(n) <= 125000000 ? decimal(Number(n)) : "0.005";
 }

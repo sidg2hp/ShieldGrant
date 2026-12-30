@@ -42,7 +42,7 @@ import { portfolio } from "./accounts.mjs";
 export function Portfolio({ list, stats, download }) {
   const report = portfolio(list, stats);
   return (
-    <section className="paper">
+    <section className="paper statement">
       <h2>Escrow statement</h2>
       <p className="small">
         This tab · {report.campaigns} funded campaigns · {report.credits}{" "}

@@ -1,93 +1,84 @@
-import { memo } from "react";
-const range = (n) => Array.from({ length: n }, (_, i) => i);
-function Seal({ x, zec }) {
+import React from "react";
+
+// Normalized strands let every view share the same path geometry.
+const strands = Array.from({ length: 70 }, (_, i) => {
+  const y = 22 + i * 2.8,
+    z = 205 - i * 2.52;
+  const lift = 18 * Math.sin(i / 14);
   return (
-    <g transform={"translate(" + x + " 96)"} fill="none" stroke="currentColor">
-      <circle r="77" fill="var(--sheet)" strokeWidth=".8" />
-      {range(60).map((k) => (
-        <ellipse
-          key={k}
-          rx="36"
-          ry="14"
-          cx="38"
-          transform={"rotate(" + k * 6 + ")"}
-          strokeWidth=".75"
-        />
-      ))}
-      <circle r="52" fill="var(--sheet)" strokeWidth="1.5" />
-      <circle r="48" strokeDasharray="1 2" />
-      <circle r="43" fill="currentColor" />
-      {zec ? (
-        <path
-          d="M-18 -17H17L-17 17H18M0 -27V-20M0 20V27"
-          stroke="var(--sheet)"
-          strokeWidth="7"
-        />
-      ) : (
-        <g stroke="var(--sheet)">
-          <path d="M-20 -19H20M0 -18V21" strokeWidth="8" />
-          <ellipse rx="29" ry="6" strokeWidth="2.5" />
-        </g>
-      )}
-    </g>
-  );
-}
-export default memo(function Route() {
-  return (
-    <svg
-      className="etch"
-      viewBox="0 0 640 222"
-      role="img"
-      aria-label="ZEC from Noir Wallet through NEAR Intents to USDT on BNB Smart Chain"
-    >
-      {range(2).map((j) => (
-        <g
-          key={j}
-          fill="none"
-          stroke={j ? "#aa551f" : "currentColor"}
-          strokeWidth=".83"
-          opacity=".86"
-        >
-          {range(33).map((i) => {
-            const k = i / 32,
-              sign = j ? -1 : 1;
-            return (
-              <path
-                key={i}
-                d={
-                  "M90 96 C 190 " +
-                  (96 + sign * (190 - 210 * k)) +
-                  " 250 " +
-                  (96 - sign * (160 - 70 * k)) +
-                  " 320 " +
-                  (96 + sign * (k * 42 - 20)) +
-                  " S460 " +
-                  (96 + sign * (156 - 320 * k)) +
-                  " 550 96"
-                }
-              />
-            );
-          })}
-        </g>
-      ))}
-      <Seal x={88} zec />
-      <Seal x={552} />
-      <g
-        fill="currentColor"
-        textAnchor="middle"
-        fontFamily="monospace"
-        fontSize="14"
-      >
-        <text x="88" y="208">
-          ZEC · Noir
-        </text>
-        <text x="320" y="208">
-          NEAR Intents
-        </text>
-        <text x="552" y="208">
-          USDT · BSC
-        </text>
-      </g>
-    </svg>
+    "M0 " +
+    y +
+    " C118 " +
+    y +
+    " 141 " +
+    z +
+    " 239 " +
+    z +
+    " S397 " +
+    (y + lift) +
+    " 486 " +
+    (y + lift) +
+    " S606 " +
+    y +
+    " 692 " +
+    y
   );
 });
+const patterns = {
+  campaign: strands,
+  desk: strands.map((_, i) => {
+    const y = 20 + i * 2.8;
+    return (
+      "M0 " + y + " C240 " + y + " 216 120 346 120 S508 " + y + " 692 " + y
+    );
+  }),
+  proof: strands.map((_, i) => {
+    const y = 20 + i * 2.8;
+    return (
+      "M0 " +
+      y +
+      " C180 " +
+      y +
+      " 168 " +
+      (240 - y) +
+      " 346 " +
+      (240 - y) +
+      " S514 " +
+      y +
+      " 692 " +
+      y
+    );
+  }),
+};
+export default function Weave({
+  funded = 0,
+  preview = 0,
+  variant = "campaign",
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="etch"
+      viewBox="0 0 692 240"
+      preserveAspectRatio="none"
+      fill="none"
+    >
+      {patterns[variant].map((d, i) => {
+        const point = ((i + 0.5) * 100) / strands.length;
+        return (
+          <path
+            key={i}
+            d={d}
+            className={
+              point <= funded
+                ? "credited"
+                : point <= funded + preview
+                  ? "planned"
+                  : "unfilled"
+            }
+          />
+        );
+      })}
+    </svg>
+  );
+}

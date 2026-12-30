@@ -10,7 +10,7 @@ An open-source maintainer can accept a stable asset without managing a Zcash wal
 
 ## Judge walkthrough
 
-1. Open the demo. Preview the full goal and run the donation. The browser deploys both Solidity contracts, funds escrow, signs a synthetic EIP-712 receipt and checks the recipient balance.
+1. Open the demo. Choose **Full goal** and preview the donation, then run it. For a two-step demo, start with the default 0.005 ZEC and choose **Finish** after the first credit. The browser deploys both Solidity contracts, funds escrow, signs a synthetic EIP-712 receipt and checks the recipient balance.
 2. Try the duplicate. The contract reverts. Save the receipt and check it again in the same dialog. Change its amount to test rejection.
 3. In Sponsor desk, submit a proposal and approve its terms. Choose two smaller payments to see the threshold in action. Proposals stay in local storage. Refreshing resets the EVM. The featured [ShieldGrant v1.1 toolkit](RECOVERY.md) belongs to this repository. All funding on this site is simulated.
 4. Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and click Verify on BSC. This makes read-only requests to public RPC providers. It checks the finalized testnet transaction, signer, campaign, consumed payment ID and token transfer.

@@ -1,5 +1,4 @@
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/space-grotesk";
+import "../showcase/style.css";
 import "./style.css";
 export const metadata = {
   title: "ShieldGrant · Recovery tools",

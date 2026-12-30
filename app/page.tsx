@@ -13,14 +13,13 @@ import {
   X,
   FlaskConical,
   Clock3,
-  CodeXml,
   FileCheck2,
   Info,
   Wallet,
   ChevronDown,
 } from "lucide-react";
 import { capacity } from "../lib/capacity.mjs";
-import Landscape from "./Landscape";
+import Weave from "../showcase/Route";
 import { NoirZcashWalletAdapter } from "@rhea-finance/zcash-wallet-adapter/noir-wallet";
 type Summary = {
   mode: "public" | "basic" | "advanced";
@@ -198,6 +197,17 @@ export default function Home() {
   const progress = s
     ? Math.min(100, (Number(s.total) / Number(s.goal)) * 100)
     : 0;
+  const estimate = j
+    ? j.state === "Quoted" && !sent
+      ? Number(j.net)
+      : 0
+    : s && !s.live && /^\d{1,4}(\.\d{1,8})?$/.test(amount)
+      ? Number(amount) * 800
+      : 0;
+  const projected =
+    s && estimate > 0
+      ? Math.min(100 - progress, (estimate / Number(s.goal)) * 100)
+      : 0;
   const complete = j?.state === "Credited";
   return (
     <>
@@ -229,30 +239,23 @@ export default function Home() {
         </div>
         <div className="layout">
           <article>
-            <Landscape />
             <div className="details">
-              <div className="tags">
-                <span>
-                  <CodeXml size={15} />
-                  Open source
-                </span>
-                <span>
-                  <ShieldCheck size={15} />
-                  Privacy
-                </span>
-              </div>
               <h1>
-                ShieldGrant <span>v1.1</span>
+                Fund the Zcash
+                <br />
+                recovery toolkit
               </h1>
-              <p className="intro">
-                Help maintainers recover Zcash payments with missing transaction
-                IDs.
+              <p className="lead">
+                Help maintainers verify donations when a swap provider leaves
+                out the transaction ID.
               </p>
-              <div className="author">
-                <span className="avatar">S</span>sidg2hp{" "}
-                <ShieldCheck size={16} color="#6945db" />
-                <span>Project maintainer</span>
-              </div>
+              <Weave funded={progress} preview={projected} />
+              <p className="author">
+                ShieldGrant v1.1 by sidg2hp · {Math.floor(progress)}% funded{" "}
+                {projected > 0 && (
+                  <>· {Number(projected.toFixed(2))}% preview</>
+                )}
+              </p>
               <nav>
                 {sections.map((x, i) => (
                   <button

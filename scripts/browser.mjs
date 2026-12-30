@@ -6,6 +6,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({
     viewport: { width: 1360, height: 935 },
+    reducedMotion: "reduce",
   });
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -17,6 +18,7 @@ try {
   await page.goto("http://127.0.0.1:" + (process.env.PORT || 3100));
   await page.getByText("Local demo", { exact: true }).waitFor();
   await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.locator(".etch .planned").count(), 70);
   await page.screenshot({ path: ".local/desktop.png" });
   await button("How it works").click();
   await button("Got it").click();
@@ -28,6 +30,7 @@ try {
   await page.reload();
   await page.getByText("Donation verified").waitFor();
   await page.getByText("Goal reached").waitFor();
+  assert.equal(await page.locator(".etch .credited").count(), 70);
   await page.screenshot({ path: ".local/receipt.png" });
   await button("Back to campaign").click();
   await page.setViewportSize({ width: 390, height: 850 });

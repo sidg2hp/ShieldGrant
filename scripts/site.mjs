@@ -1,6 +1,8 @@
 import { build } from "esbuild";
 import fs from "node:fs";
 fs.mkdirSync("docs", { recursive: true });
+const license = fs.readFileSync("node_modules/@fontsource-variable/dm-sans/LICENSE", "utf8");
+fs.writeFileSync("docs/DMSans-license.txt", license.replace(/[ \t]+$/gm, ""));
 fs.copyFileSync("app/icon.svg", "docs/icon.svg");
 fs.copyFileSync("showcase/index.html", "docs/index.html");
 fs.writeFileSync("docs/.nojekyll", "");

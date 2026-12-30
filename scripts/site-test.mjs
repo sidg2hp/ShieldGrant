@@ -52,9 +52,40 @@ try {
   await see("Preview donation");
   await see("Release plan");
   await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: ".local/site.jpg" });
+  await see("Your preview covers 40%");
+  assert.equal(await p.locator(".etch .planned").count(), 28);
+  assert.equal(
+    await p.locator(".entry b").evaluate((el) => el.offsetHeight < 35),
+    true,
+  );
+  await p.screenshot({ path: ".local/site.jpg", quality: 96 });
+  if (process.env.PITCH && !process.env.SITE_URL) {
+    const card = await browser.newPage({
+      viewport: { width: 1200, height: 630 },
+    });
+    const art = await p.locator(".story .etch").evaluate((el) => el.outerHTML);
+    const css = new URL("main.css", p.url()).href;
+    const icon = new URL("icon.svg", p.url()).href;
+    await card.goto(p.url());
+    await card.setContent(
+      '<!doctype html><link rel="stylesheet" href="' +
+        css +
+        '"><style>body{padding:60px 68px}.brand{justify-content:start;font-size:38px}.brand img{width:48px}h1{font-size:73px;margin:50px 0 28px}.etch{position:absolute;right:0;top:196px;width:442px;height:230px}p{font-size:28px}footer{width:100%;font-size:22px;color:var(--mint);margin-top:60px}</style><div class="brand"><img src="' +
+        icon +
+        '">ShieldGrant</div><h1>Give in ZEC.<br>Fund open source.</h1>' +
+        art +
+        "<p>Maintainers receive USDT on BNB Smart Chain.</p><footer>Shielded Zcash &nbsp; / &nbsp; NEAR Intents &nbsp; / &nbsp; Sponsor matching</footer>",
+    );
+    await card.evaluate(() => document.fonts.ready);
+    await card.screenshot({ path: ".local/shieldgrant.png" });
+    await card.close();
+  }
   assert((await p.locator(".etch").boundingBox()).width > 320);
   await p.setViewportSize({ width: 375, height: 812 });
+  const cta = await p
+    .getByRole("button", { name: "Preview donation" })
+    .boundingBox();
+  assert(cta.y + cta.height <= 812, "Preview button below fold");
   await p.screenshot({ path: ".local/small.jpg" });
   await p.setViewportSize({ width: 1440, height: 900 });
   await shot(
@@ -76,6 +107,8 @@ try {
   assert.equal(await tab.locator("dialog[open]").count(), 0);
   await tab.close();
   await click("Full goal");
+  await see("Your preview covers 100%");
+  assert.equal(await p.locator(".etch .planned").count(), 70);
   await click("Privacy");
   await p.mouse.wheel(0, 420);
   await shot(
@@ -116,6 +149,7 @@ try {
   );
   await click("Run demo donation");
   await see("Donation credited");
+  assert.equal(await p.locator(".etch .credited").count(), 28);
   await shot(
     "Below the goal",
     "An EIP-712 signature binds the amount, campaign and payment ID. The five test credits stay in escrow.",
@@ -129,6 +163,7 @@ try {
   await click("Preview donation");
   await click("Run demo donation");
   await see("Escrow paid");
+  assert.equal(await p.locator(".etch .credited").count(), 70);
   await shot(
     "One automatic payout",
     "The contract accepts the second receipt, crosses the goal and pays the maintainer five test credits.",
@@ -267,15 +302,17 @@ try {
   console.log(
     "PASS offline scanner, QR landing, redacted desk and escrow statement",
   );
-  await p.setViewportSize({ width: 375, height: 812 });
-  for (const name of ["Settlement proof", "Sponsor desk", "Campaign"]) {
-    await click(name);
-    assert(
-      await p.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      name,
-    );
+  for (const width of [320, 375, 768, 920, 1120]) {
+    await p.setViewportSize({ width, height: 812 });
+    for (const name of ["Settlement proof", "Sponsor desk", "Campaign"]) {
+      await click(name);
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        name,
+      );
+    }
   }
   await click("Reset local campaign");
   await see("Preview donation");

@@ -64,6 +64,6 @@ test("shared demos carry a bounded amount and cannot override a recipient", () =
     "#demo=125000001",
     "#demo=1e3",
   ])
-    assert.equal(initialAmount(hash), "0.0125");
+    assert.equal(initialAmount(hash), "0.005");
   assert.throws(() => shareLink(NaN));
 });
