@@ -4,7 +4,7 @@ We verified Basic and Advanced dry quotes on 29 December 2026 with a Distributio
 
 ## Verify without a key
 
-Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and select **Verify both estimates**. The browser checks the two [recorded estimates](showcase/estimates.json) offline against the original observation time. The public live price button still uses the public route. The partner key stays on the server.
+Open [Settlement proof](https://sidg2hp.github.io/ShieldGrant/#proof) and select **Verify both estimates**. The browser checks the two [recorded estimates](../showcase/estimates.json) offline against the original observation time. The public live price button still uses the public route. The partner key stays on the server.
 
 ## Request fresh dry quotes
 

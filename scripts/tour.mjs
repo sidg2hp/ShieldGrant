@@ -24,7 +24,7 @@ try {
         box = document.createElement("div");
         box.id = "demo-caption";
         box.style.cssText =
-          "position:fixed;bottom:0;left:0;width:100%;height:92px;background:#1d1835;color:white;font:600 24px Manrope Variable,sans-serif;display:grid;place-items:center;z-index:10";
+          "position:fixed;bottom:0;left:0;width:100%;height:92px;background:#1d1835;color:white;font:600 24px system-ui,sans-serif;display:grid;place-items:center;z-index:10";
         document.body.appendChild(box);
       }
       box.textContent = t;

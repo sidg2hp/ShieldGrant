@@ -6,11 +6,11 @@
 
 Our first self-funded pilot settled on BNB Smart Chain, but the swap provider returned an empty list of Zcash transaction IDs. The maintainer had been paid. The sponsor still needed reliable evidence. A donor in this position should never need to pay again to fix a verification problem.
 
-The [worker](lib/service.mjs) now asks the [Zcash resolver](lib/zcash.mjs) to find the exact transparent output in the signed quote window. The [settlement checks](lib/verify.mjs) bind the payment to its recipient, asset, value and finalized transfer. The [contract](contracts/ShieldGrant.sol) rejects a repeated payment ID. This path has been exercised in local replay against the original order. The historical campaign identifier remains unchanged.
+The [worker](../lib/service.mjs) now asks the [Zcash resolver](../lib/zcash.mjs) to find the exact transparent output in the signed quote window. The [settlement checks](../lib/verify.mjs) bind the payment to its recipient, asset, value and finalized transfer. The [contract](../contracts/ShieldGrant.sol) rejects a repeated payment ID. This path has been exercised in local replay against the original order. The historical campaign identifier remains unchanged.
 
 ## Included in the toolkit
 
-- A [synthetic fixture pack](scripts/compact-fixture.mjs) that needs no wallet history or credentials.
+- A [synthetic fixture pack](../scripts/compact-fixture.mjs) that needs no wallet history or credentials.
 - Offline tests cover delayed indexing, ambiguous outputs and a crash after relay. They check that the beneficiary receives the bonus once.
 - The runbook below distinguishes delays from ambiguous or refunded payments and includes a redacted issue template.
 

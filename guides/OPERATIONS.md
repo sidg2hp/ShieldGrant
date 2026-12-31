@@ -1,0 +1,50 @@
+# Pilot operations and testnet rehearsal
+
+Run commands from the repository root. Start with the [local demo](DEVELOPMENT.md#local-demo). Live orders use real funds. Keep all signing keys and order records private.
+
+## Network boundaries
+
+| Environment | Donation | Bonus |
+| --- | --- | --- |
+| Local | Synthetic receipt at fixed rate | Local ERC-20 on chain 31337 |
+| Self-directed pilot | Native ZEC via 1Click to USDT on BSC 56 | DemoCredit on BSC testnet 97 |
+
+[NoirWallet](https://docs.zknoir.com/noir-sdk-integration/) is requested only after user interaction in live mode. A [1Click exact-input quote](https://docs.near-intents.org/api-reference/oneclick/request-a-swap-quote) specifies the campaign recipient and a transparent ZEC refund address controlled by the connected wallet. The site checks the [provider signature](https://docs.near-intents.org/integration/distribution-channels/1click-api/verify-quote-signature). Never send to an expired quote or a placeholder. Wallet broadcast requires the donor's own confirmation.
+
+The worker polls [swap status](https://docs.near-intents.org/api-reference/oneclick/check-swap-execution-status), requires SUCCESS tied to the saved quote, checks the finalized BSC block and matches a single transfer from the configured USDT token to the maintainer. It rejects ambiguous outputs. Gross input, minimum output and net payout use integer units. The only time credited is the destination block timestamp.
+
+The EIP-712 receipt binds chain 97 and the matching contract, campaign, source chain, payout asset, mainnet beneficiary, net amount, payment ID, settlement time and expiry. The payment ID binds chain 56, transaction hash and log index. The single campaign contract accepts each ID once, even when the relayer retries. The deadline applies to settlement. An extra day allows late relay. Afterward an unmatched sponsor can call recover(). Test tokens have no redemption value.
+
+## Automatic recovery for missing Zcash hashes
+
+For a successful signed order with a missing origin hash, the worker requests transparent compact blocks by height from the Zcash Foundation lightwalletd endpoint over TLS. It matches the signed t1 or t3 deposit script and exact zatoshi amount locally during the 30-minute quote window. It requires three confirmations and rechecks the block hash. It also requires the signed quote, exact provider deposit, no refund, correct beneficiary, minimum output and one finalized BSC transfer. The receipt binds that transfer to its log index.
+
+A missing payment, insufficient confirmations or an unavailable indexer leaves the job pending for a later worker cycle. Conflicting outputs go to review. Pending orders time out to review 24 hours after quote expiry. The worker trusts a single Zcash indexer and BSC RPC. It does not validate consensus independently. Only the worker needs outbound gRPC access to lwd.zfnd.org on port 443. Keep lib/zcash.proto beside the worker library.
+
+Run npm test for offline fixtures. On the original pilot machine only, npm run replay:pilot reads the private saved order and live public chain data, then deploys fresh contracts with ephemeral keys on local Anvil. It tests interruption and restart. It never sends a public transaction. See [validation](VALIDATION.md) and the [submission checklist](SUBMISSION.md).
+
+## Operating a live pilot
+
+**Live mode is disabled by default.** Use a private single-host pilot with dedicated wallets. This is not an audited public service. Obtain approval for the exact spend and fees before any mainnet transfer. A new live run requires a compatible funded NoirWallet, a BSC recipient, BSC RPC with finalized-block support, testnet gas and separate test-only signing keys.
+
+1. Review .env.example. Set configuration through the process environment. Use isolated secrets for the three processes. Do not put private keys in a Next.js .env file. Compile with npm run compile. Run the dry probe first.
+2. After confirming the goal, beneficiary, time window, test recipient and verifier address, give only the deployment process SPONSOR_TEST_KEY and SG_DEPLOY=testnet. Run node scripts/deploy.mjs. It deploys and funds the test contracts on chain 97. Record the returned address in MATCH_ADDRESS and check all terms independently. Never fund the sponsor key with production assets.
+3. Start exactly one worker with SG_MODE=live, the common configuration, VERIFIER_TEST_KEY and a distinct RELAY_TEST_KEY funded for testnet gas. Run npm run worker. The verifier address must match its key. Start npm start with common settings and SG_MODE=live, without private keys. Both processes need the same durable private .local directory. SQLite is the local persistence layer. Do not deploy this configuration on ephemeral serverless storage.
+4. Check the campaign's Verification tab against the known addresses. Connect the dedicated wallet and review the quote, refunds, network fees, destination and expiry. Confirm shielded funding in the wallet. If anything disagrees, cancel. Avoid using real personal wallets for judge evidence.
+5. Capture the swap result, finalized mainnet event and testnet receipt separately. A late or ambiguous transfer needs review. If the relay fails, check the worker and contract before retrying. Never resend a donation to fix a missing match. See [the evidence checklist](SUBMISSION.md).
+
+## Limitations and privacy
+
+[1Click supports transparent Zcash destinations](https://docs.near-intents.org/resources/chain-support). Sending from a shielded balance still exposes a transparent deposit. The provider sees routing data and the standard route can reveal amounts and timing. The receipt does not prove source wallet shielding. A payment ID can be correlated with a known public transfer. A trusted verifier can misstate credit. Sponsor approval cannot prevent self-funding.
+
+The receipt URL fragment is a bearer secret. Anyone with it can retrieve private details. Do not share it publicly or record it in a demo. Local SQLite contains sensitive quotes and signatures in plaintext. Use encrypted storage with restricted access. The deployment needs access controls, rate limits, key isolation, data retention policies, a monitored job queue and independent review before public operation. Totals reflect contract credits, which can lag settled payments. A failed, partial or refunded swap never unlocks a bonus automatically.
+
+## Zero-cost BSC testnet rehearsal
+
+Run from the ShieldGrant directory on Windows with PowerShell 7. This rehearsal uses an independent campaign ID, test-only keys and test token transfers on chain 97. It never asks for a mainnet wallet, ZEC, or a deposit. It does not prove Zcash compatibility.
+
+- Run `npm run compile` then `node scripts/testnet.mjs estimate` to exercise all six transactions on loopback with throwaway keys.
+- Run `./scripts/testnet.ps1 status` for the public sponsor address and tBNB balance. The first invocation creates separate test-only sponsor, verifier and payee keys under the current Windows account's LocalAppData in ShieldGrant-testnet. They are protected with Windows DPAPI and excluded from the project. Never send real assets to them.
+- Request free **BSC Testnet** tBNB to that address from the [official BNB Chain support bot](https://t.me/bnbchain_official_bot) or Discord, per the [BNB Chain developer guide](https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/). QuickNode’s current form requires a mainnet balance. Avoid opBNB, mainnet and paid options. The script requires a 0.001 tBNB buffer. Check the current gas price and balance.
+- `./scripts/testnet.ps1 deploy` deploys and funds the separate test-only campaign. `./scripts/testnet.ps1 rehearse` performs those steps if needed, pays the test recipient 10 tUSD, signs the actual chain-97 receipt and verifies a 5 tUSD bonus and replay rejection. The source asset is the demo credit contract, so the campaign rejects chain-56 receipts.
+- The script journals hashes in manifest-97.json before broadcast. Inspect unconfirmed hashes and nonces before resuming. Never discard the journal to retry an uncertain broadcast. Local demo and live pilot remain isolated from this rehearsal.

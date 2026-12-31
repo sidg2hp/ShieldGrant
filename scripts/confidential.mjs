@@ -124,7 +124,7 @@ run().catch((e) => {
     e.message === "no-key"
       ? "Set ONECLICK_JWT or use the ignored .local/near-partner.txt file."
       : e.code === "MODULE_NOT_FOUND"
-        ? "Install the optional Intents SDK as documented in NEAR.md."
+        ? "Install the optional Intents SDK as documented in guides/NEAR.md."
         : "Check failed. No payment was requested. Credentials and response details withheld.",
   );
   process.exitCode = 1;

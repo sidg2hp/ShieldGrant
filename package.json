@@ -28,9 +28,7 @@
   "dependencies": {
     "@defuse-protocol/one-click-sdk-typescript": "^0.1.26",
     "@fontsource-variable/dm-sans": "6.0.1",
-    "@fontsource-variable/manrope": "^6.0.0",
     "@fontsource-variable/newsreader": "6.0.2",
-    "@fontsource-variable/space-grotesk": "^6.0.1",
     "@grpc/grpc-js": "^1.14.7",
     "@grpc/proto-loader": "^0.8.1",
     "@noir-wallet/sdk": "^2.2.1",

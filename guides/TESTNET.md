@@ -21,4 +21,4 @@ Total fees were 0.0002071374 tBNB. The sponsor had 0.0997928626 tBNB remaining.
 
 The contract recorded the receipt as used. Finalized block at verification was 150960805.
 
-To repeat these read-only checks, run `node scripts/verify97.mjs evidence-97.json` after compiling.
+To repeat these read-only checks, run `node scripts/verify97.mjs guides/evidence-97.json` after compiling.

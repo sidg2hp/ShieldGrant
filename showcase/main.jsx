@@ -945,7 +945,7 @@ function App() {
                     {project.id === first.id && (
                       <div className="sources">
                         <a
-                          href={repo + "/blob/main/RECOVERY.md"}
+                          href={repo + "/blob/main/guides/RECOVERY.md"}
                           target="_blank"
                           rel="noreferrer"
                         >

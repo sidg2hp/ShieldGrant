@@ -6,3 +6,13 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 artifacts/
+
+# Local design sessions, recordings and private order state
+.impeccable/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.log
+shieldgrant-pilot.json
+shieldgrant-receipt.json
+manifest-97.json

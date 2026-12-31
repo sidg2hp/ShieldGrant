@@ -154,10 +154,10 @@ lines.push(
     head.number +
     ".",
   "",
-  "To repeat these read-only checks, run `node scripts/verify97.mjs evidence-97.json` after compiling.",
+  "To repeat these read-only checks, run `node scripts/verify97.mjs guides/evidence-97.json` after compiling.",
 );
-writeFileSync("TESTNET.md", lines.join("\n") + "\n");
-writeFileSync("evidence-97.json", JSON.stringify(info, null, 2) + "\n");
+writeFileSync("guides/TESTNET.md", lines.join("\n") + "\n");
+writeFileSync("guides/evidence-97.json", JSON.stringify(info, null, 2) + "\n");
 console.log({
   address,
   token,
